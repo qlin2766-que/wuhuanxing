@@ -77,28 +77,28 @@ export const PROJECTS: Project[] = [
     ]
   },
   {
-    id: 'iteration',
-    title: '迭代',
-    enTitle: 'Iteration',
-    description: '一款以“数字废墟”为视觉核心的2D横版平台叙事游戏，探索在信息不断复制、更新与遗忘时代中，个体的记忆重构与自我认知。',
-    enDescription: 'A 2D platform narrative game centered on "digital ruins", exploring memory reconstruction and selfhood in an era of rapid information obsolescence.',
-    role: '游戏美术 / UI 设计 / 技术美术',
-    enRole: 'Game Artist / UI Designer / Technical Artist',
-    tools: ['Unity', 'Blender', 'Photoshop', 'Shader Graph'],
-    category: '2D Platform Narrative Game / Game Jam',
-    year: '2024',
+    id: 'maobuki',
+    title: '猫布奇',
+    enTitle: 'Mao Buki',
+    description: '一款针对人猫共玩设计的交互娱乐原型，融合物理毛毡装置与多媒体数字游戏，在猫的捕猎天性与主人的轻松互动之间构建双向沉浸的共享玩乐体验。',
+    enDescription: 'An interactive entertainment prototype designed for human-cat co-play, merging physical felt structures and digital gameplay into a shared companion experience.',
+    role: '交互设计 / 物理原型 / 创意编程',
+    enRole: 'Interaction Designer / Physical Prototyper / Creative Technologist',
+    tools: ['Unity', 'Physical Computing', 'Arduino', 'Felt Craft', '2D Animation'],
+    category: 'Interactive Entertainment Prototype / Human-Cat Co-play',
+    year: '2024-2025',
     imageBg: 'm -20,60 c 40,-40 60,-40 80,0 c 20,40 -20,40 -40,10 c -20,-30 0,-50 0,-10 Z',
     details: [
-      '《迭代》是一款以“数字废墟”为核心视觉与世界观的2D横版平台叙事游戏。',
-      '将游戏空间设计为被时间侵蚀的虚拟世界，崩坏建筑象征旧数据残留，动态环境代表系统重构。',
-      '采用 Explore → Observe → Interact → Progress 循环引导玩家理解世界，并用 Shader 实现动态水面与材质反馈。',
-      '反思快速迭代时代的遗忘与记忆重构，探索技术美术与环境叙事深度融合的沉浸表达。'
+      '《猫布奇》(Mao Buki) 是一款针对人猫共玩设计的交互娱乐原型。',
+      '从个人养猫洞察出发，反思现有逗猫方式主人疲惫与单纯自动化玩具缺乏参与感的矛盾。',
+      '通过物理毛毡穿梭装置与屏幕互动捕捞系统，创造“同一次体验、两种不同玩法”的人猫共享连接。',
+      '项目简述即将由作者补充更新，完整研究与开发全流程请查看上方“静态项目档案”。'
     ],
     enDetails: [
-      '"Iteration" is a 2D platform narrative game centered on "digital ruins".',
-      'Designing space as a virtual world eroded by time, where collapsed architecture symbolizes residual data.',
-      'Employing an Explore → Observe → Interact → Progress loop with dynamic water shaders and material responses.',
-      'Reflecting on memory reconstruction in the digital era, deepening integration between technical art and environmental storytelling.'
+      '"Mao Buki" is an interactive entertainment prototype designed for human-cat co-play.',
+      'Stemming from real observations of pet ownership, addressing the gap between repetitive manual play and cold automation.',
+      'Bridging tactile felt structures with a screen-based fishing adventure: one shared session with dual play modes.',
+      'Detailed project brief will be updated soon; please view the full static portfolio archive above for complete documentation.'
     ]
   },
   {
@@ -114,12 +114,12 @@ export const PROJECTS: Project[] = [
     year: '2024-2025',
     imageBg: 'm 10,70 c 20,-50 80,-50 100,0 c -10,30 -90,30 -100,0',
     details: [
-      '包含动态歌词海报、粒子动作实验、生成文字实验、角色动画等多维创意媒介探索片段。',
+      '包含非理智边缘、动态歌词海报、角色动画等多维创意媒介探索片段。',
       '不是最终的商业项目或大型装置，而是饱含好奇心、用于探索材质特征和感官互动的先锋程序测试。',
       '部分实验已经被有机地吸收、拓展，并在后续如《无定之流》与《泛灵》大作中获得了长足的应用。'
     ],
     enDetails: [
-      'Contains creative media exploration clips including kinetic typography, particle physics, generative text, and character animation.',
+      'Contains creative media exploration clips including Edge of Irrationality, kinetic typography, and character animation.',
       'Not commercial projects or massive installations, but curious code experiments testing texture traits and sensory interactions.',
       'Several experiments have been organically absorbed and extended into major projects like "Drift of the Unfixed" and "ANIMISM".'
     ]

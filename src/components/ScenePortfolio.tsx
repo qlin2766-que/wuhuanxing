@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Project } from '../types';
+import { AppLanguage, Project } from '../types';
 import { PROJECTS } from '../data/projects';
 import { 
   Bookmark, 
@@ -13,16 +13,23 @@ import {
   Activity, 
   Database,
   ArrowLeft,
-  Layers
+  Layers,
+  User
 } from 'lucide-react';
 import { audioManager } from '../utils/audio';
 import { motion, AnimatePresence } from 'motion/react';
 import { assets } from '../utils/assets';
+import { selectList, selectText } from '../utils/i18n';
 
 interface ScenePortfolioProps {
-  isEnglish: boolean;
+  language: AppLanguage;
   onEnterWorld?: () => void;
+  onEnterAuthor?: () => void;
   isDialogueCompleted?: boolean;
+  visitedProjectIds?: string[];
+  onMarkProjectVisited?: (projectId: string) => void;
+  visitedSlideshowIds?: string[];
+  onMarkSlideshowVisited?: (projectId: string) => void;
 }
 
 const ANIMISM_SECTIONS = [
@@ -283,128 +290,137 @@ const DRIFT_SECTIONS = [
   }
 ];
 
-const ITERATION_SECTIONS = [
+const MAOBUKI_SECTIONS = [
   {
     title: '项目概览',
     enTitle: 'Project Overview',
-    summary: '2D横版平台叙事游戏 ｜ Game Jam 5人团队协作 ｜ 担任游戏美术 / UI设计 / 技术美术',
-    enSummary: '2D Platform Narrative Game | 5-member Game Jam | Game Artist / UI Designer / Technical Artist',
+    summary: '人猫共玩交互娱乐原型 ｜ 物理毛毡装置与多媒体系统融合 ｜ 创造双向沉浸玩乐体验',
+    enSummary: 'Interactive Entertainment Prototype for Human-Cat Co-play | Bridging Physical Felt & Digital Systems',
     details: [
-      '类型：2D横版平台叙事游戏 (2D Platform Narrative Game)',
-      '周期与规模：Game Jam 5人团队协作项目',
-      '我的角色：游戏美术 / UI 设计 / 技术美术 (Game Artist / UI Designer / Technical Artist)',
-      '核心职责：环境场景设计 (Environment Design)、UI 系统设计 (UI Design)、角色动画 (Character Animation)、Shader 特效开发 (Shader Effects) 与整体视觉风格确立 (Visual Style Development)',
-      '工具链底座：Unity、Blender、Photoshop、Shader Graph'
+      '类型：人猫共玩交互原型系统 (Interactive Entertainment Prototype for Human-Cat Co-play)',
+      '核心目标：探索如何借助交互多媒体娱乐，打造人与猫各得其乐、自然共享的玩乐体验。',
+      '系统架构：结合物理毛毡互动结构、隐蔽潜行猎物机械机构、屏幕端捕捞互动与水族图鉴收集系统。',
+      '参展档案：上方“静态项目档案”收录了完整的11页深度设计与技术验证全景记录。'
     ],
     enDetails: [
-      'Type: 2D Platform Narrative Game',
-      'Duration: Game Jam Project | Team: 5 members',
-      'My Role: Game Artist / UI Designer / Technical Artist',
-      'Responsibilities: Environment Design, UI Design, Character Animation, Shader Effects, Visual Style Development',
-      'Tools: Unity, Blender, Photoshop, Shader Graph'
+      'Type: Interactive Entertainment Prototype for Human-Cat Co-play',
+      'Design Question: How might we rethink human-cat play through interactive entertainment to create a shared experience?',
+      'System Architecture: Soft tactile felt structure, motorized concealed prey mechanics, and digital screen-based fishing collection.',
+      'Portfolio Archive: The complete 11-page design process is archived in the static portfolio slideshow above.'
     ]
   },
   {
-    title: '设计理念',
-    enTitle: 'Design Concept',
-    summary: '以“数字废墟”为视觉核心，将游戏空间设计为一个被时间侵蚀的虚拟世界，探讨记忆重构。',
-    enSummary: 'Centered on "digital ruins", designing a virtual world eroded by time to explore memory reconstruction.',
+    title: '问题陈述',
+    enTitle: 'Problem Statement',
+    summary: '洞察现有逗猫方式主人疲惫与单纯自动化玩具缺乏参与感的矛盾，寻求真正的人猫共玩平衡点。',
+    enSummary: 'Observing the tension between owner fatigue during manual wand play and the cold isolation of automated toys.',
     details: [
-      '在数字时代，信息不断复制、更新和遗忘，个体也在持续经历身份与记忆的重构。',
-      '《迭代》以“数字废墟”为视觉核心，将游戏空间设计为一个被时间侵蚀的虚拟世界：',
-      '• 崩坏的建筑象征旧数据的残留',
-      '• 不断变化的环境代表系统更新与重构',
-      '• 玩家探索过程对应对自我认知的重新建立',
-      '游戏希望让玩家在移动、观察和解谜过程中感受到一个正在变化的世界，而不是单纯完成关卡目标。'
+      '01 猫对不可预测的动态变化最感兴趣：人手控制的变向、躲藏、突然出现能极大激活猫的捕猎天性。',
+      '02 相同的互动也最难由主人长期维持：工作或创作之余，持续挥舞逗猫棒需要大量体能与专注力。',
+      '03 简单的机械自动化无法取代共享玩耍：固定式自动玩具缺乏不确定性与情感参与，猫咪迅速失去兴趣。',
+      '核心挑战：并非用机器替代人类参与，而是在减少重复劳动的同时，保留深层而有意义的陪伴互动。'
     ],
     enDetails: [
-      'In the digital age, information is continuously replicated, updated, and forgotten, while individuals undergo constant identity and memory reconstruction.',
-      '"Iteration" takes "digital ruins" as its visual core, designing space as a virtual world eroded by time:',
-      '• Collapsed architecture symbolizes residual obsolete data',
-      '• Dynamic shifting environments represent system updates and restructuring',
-      '• The player\'s exploration journey mirrors the re-establishment of self-awareness',
-      'The game aims to let players experience a world in flux during movement, observation, and puzzle-solving, rather than merely checking off level goals.'
+      '01 Cats are most engaged by dynamic, unpredictable movements simulating prey.',
+      '02 The same interaction is hardest for owners to sustain during long work or creative sessions.',
+      '03 Simple automation cannot replace shared play; static automatic toys rapidly lose attraction.',
+      'Design Challenge: Reducing repetitive physical effort while preserving meaningful joint participation.'
     ]
   },
   {
-    title: '视觉设计',
-    enTitle: 'Visual Design',
-    summary: '偏暗色调数字废墟美术风格，参考《空洞骑士》氛围塑造，结合动态 Shader 赋能生命感。',
-    enSummary: 'Dark-toned digital ruin aesthetic inspired by Hollow Knight, empowered by dynamic Shaders.',
+    title: '调研洞察',
+    enTitle: 'Research Insight',
+    summary: '分析现有的人猫互动系统，梳理“刺激—追踪—伏击—奖励”捕猎行为模式与主人陪伴心理。',
+    enSummary: 'Analyzing human-cat interaction dynamics, hunting cycle behavioral patterns, and emotional companionship.',
     details: [
-      '项目采用偏暗色调的数字废墟美术风格，参考《空洞骑士》的氛围塑造方式，通过：破碎结构、废弃机械元素、空间层次变化、动态材质效果，构建具有孤独感和探索感的游戏环境。',
-      '为了增强场景生命力，我使用 Shader 制作动态水面与材质变化效果，使静态场景拥有持续变化的视觉反馈。'
+      '深入研究猫科动物的捕猎节律：视觉锁定、潜伏跟踪、爆发扑咬、触觉确认。',
+      '梳理市面现有宠物交互产品矩阵：从激光笔、电动转盘到智能监控摄像头，提炼其情感与物理维度的缺失。',
+      '确定设计机会点：将主人的数字娱乐行为（如垂钓、休闲游戏）与猫咪在真实物理空间的狩猎反馈相互映射。'
     ],
     enDetails: [
-      'The project adopts a dark-toned digital ruin art style, referencing the atmospheric mood-crafting of Hollow Knight.',
-      'Through fragmented structures, abandoned mechanical motifs, spatial depth layering, and dynamic material shaders, it builds a lonely yet compelling world.',
-      'To heighten scene vitality, I crafted custom water shaders and material responses, providing continuous organic visual feedback to static environments.'
+      'Deconstructing feline predatory sequences: visual locking, stealth stalking, explosive pouncing, and tactile confirmation.',
+      'Mapping existing pet tech solutions across physical and emotional axes to locate unmet opportunities.',
+      'Synthesizing key insight: Synchronizing the owner\'s leisure digital gameplay with real physical feline tactile feedback.'
     ]
   },
   {
-    title: '交互与体验',
-    enTitle: 'Interaction & Experience',
-    summary: '固定镜头横版平台玩法，通过“Explore → Observe → Interact → Progress”循环引导认知。',
-    enSummary: 'Fixed-camera platformer mechanics guided by an "Explore → Observe → Interact → Progress" loop.',
+    title: '交互概念',
+    enTitle: 'Interaction Concept',
+    summary: '共享界面：物理毛毡隧道作为猫的伏击场，数字屏幕作为主人的探索窗口，通过隐藏移动猎物联动。',
+    enSummary: 'A shared interface between human play and feline hunting, uniting physical felt architecture with digital worlds.',
     details: [
-      '游戏采用固定镜头横版平台玩法，通过：',
-      'Explore → Observe → Interact → Progress',
-      '的体验循环，引导玩家逐渐理解世界。',
-      '玩家不仅通过关卡推进获得信息，也通过环境细节和视觉变化建立对世界的认知。'
+      '设计双向协同的交互链路：主人在屏幕上操作角色进行水域探寻与钓钩投掷，触发现实装置中的机械动力。',
+      '真实毛毡结构中潜藏的物理猎物伴随游戏动态在孔洞间穿梭移动，唤醒猫的埋伏与抓捕欲望。',
+      '当猫咪扑击毛毡上的动态凸起时，压力感应将信号回传至游戏，触发特殊鱼类咬钩或隐藏宝藏揭晓。'
     ],
     enDetails: [
-      'Employs fixed-camera 2D platforming mechanics guided by a four-stage experiential cycle:',
-      'Explore → Observe → Interact → Progress',
-      'leading players to organically decode the world rules.',
-      'Players acquire narrative comprehension not only through linear level triggers, but also through environmental details and subtle visual shifts.'
+      'Dual-loop interaction: The owner explores virtual waters and casts lines, driving real physical actuators.',
+      'Concealed prey units dart beneath the felt apertures, triggering feline stealth and pounce instincts.',
+      'When the cat strikes the felt surface, tactile sensors relay signals back to the game to trigger rare catches or events.'
     ]
   },
   {
-    title: '界面设计',
-    enTitle: 'UI Design',
-    summary: '负责信息提示、状态反馈与视觉统一，将数字界面元素融入废墟环境，兼顾沉浸感与快速理解。',
-    enSummary: 'Designed HUD, status feedbacks, and cohesive visual language, integrating digital UI into ruin environments.',
+    title: '产品与机构研发',
+    enTitle: 'Product Development & Mechanics',
+    summary: '从形态草图到技术收敛：柔性毛毡拓扑造型、轨道传动机构与安全触感防护设计。',
+    enSummary: 'From form exploration to mechanical convergence: soft felt architecture, linear tracks, and claw-safe mechanics.',
     details: [
-      '负责游戏内 UI 设计，包括：信息提示、状态反馈、游戏界面视觉统一。',
-      '设计目标是在保持沉浸感的同时，让玩家能够快速理解当前状态。',
-      'UI整体延续游戏世界观，将数字界面元素融入废墟环境，使功能信息成为世界的一部分。'
+      '多轮物理打样：探索不同硬度与厚度的羊毛毡材料，确保结构透气、舒适且耐受猫爪抓挠。',
+      '隐蔽动力系统：设计低噪音微型步进电机与柔性牵引线缆，使猎物在隧道内流畅变速穿梭。',
+      '安全与防护：全包覆式边缘软化与阻力保护机制，防止猫爪卡滞或对宠物造成任何惊吓。'
     ],
     enDetails: [
-      'Responsible for all in-game UI design, including informational prompts, state feedbacks, and overall interface consistency.',
-      'The design objective was preserving high narrative immersion while ensuring players instantly grasp their status.',
-      'The UI systematically extends world lore by embedding digital HUD elements into ruined environments, turning UI into an organic facet of the world.'
+      'Iterative prototyping with premium wool felt, ensuring feline claw durability and cozy organic textures.',
+      'Low-noise motorized linear cable drives enabling silent, unpredictable prey movements inside the tunnels.',
+      'Safety-first engineering: smooth curvature, claw-snag prevention, and soft force feedback limiters.'
     ]
   },
   {
-    title: '技术美术',
-    enTitle: 'Technical Art',
-    summary: '将技术工具融入视觉设计：Dynamic Water Shader 动态水面高光 与 Material Interaction 材质状态变化。',
-    enSummary: 'Blending technical shaders into visual art: Dynamic Water Shaders with specular highlights and Material Interaction.',
+    title: '玩法与收集系统',
+    enTitle: 'Gameplay & Collection System',
+    summary: '富有深度的虚拟捕捞与水族收集机制，为主人提供长期游戏正向反馈与收集乐趣。',
+    enSummary: 'Screen-based fishing gameplay, underwater aquarium discovery, and collection systems offering rewarding progression.',
     details: [
-      '为了增强游戏环境表现，我尝试将技术工具融入视觉设计：',
-      '• Dynamic Water Shader：通过 Shader 制作水面流动、高光反射效果，使环境具有动态生命感。',
-      '• Material Interaction：调整材质参数与视觉反馈，使不同环境元素具有更加明显的状态变化。'
+      '主人端游戏循环：钓鱼探索、装备升级、水族图鉴解锁与生态缸装饰。',
+      '猫咪行为成为游戏中的“神助攻”：猫咪的敏锐扑击能帮助主人发现稀有发光鱼种或隐藏宝箱。',
+      '人猫共同达成成就，营造“我和我的猫是一起并肩作战的探险伙伴”的温暖陪伴认同感。'
     ],
     enDetails: [
-      'To elevate environmental fidelity and atmosphere, I integrated technical tools directly into visual styling:',
-      '• Dynamic Water Shader: Programmed fluid motion and specular highlight reflections, instilling dynamic life into the environment.',
-      '• Material Interaction: Tuned shader parameters and visual responses to give distinct environment elements vivid, interactive state transitions.'
+      'Core player loop: Casting, hooking, upgrading gear, and cataloging fantastical aquatic creatures.',
+      'The cat acts as a real-life cooperative ally: feline pounces illuminate secret schools of rare fish.',
+      'Building deep emotional bonding where pet and owner feel like genuine co-op exploration partners.'
     ]
   },
   {
-    title: '挑战与反思',
-    enTitle: 'Challenges & Reflection',
-    summary: '应对 Game Jam 时间限制与团队协作挑战，明确视觉优先级并探索技术美术与环境叙事的深度融合。',
-    enSummary: 'Tackling Game Jam time limits and team alignment; establishing visual priorities and deep environmental narrative.',
+    title: '角色与视觉系统',
+    enTitle: 'Character & Visual System',
+    summary: '塑造生动的“猫布奇”角色宇宙与手绘治愈美术风格，打通虚拟与现实的情感连接。',
+    enSummary: 'Bringing Mao Buki to life through expressive 2D character animation and soft, tactile visual aesthetics.',
     details: [
-      'Challenge 1: Limited Production Time (有限制作时间) —— Game Jam时间有限，需要在有限资源下完成完整体验。Solution: 通过明确视觉优先级，将重点集中在核心场景、美术风格和关键交互反馈上，而不是追求大量内容。',
-      'Challenge 2: Team Collaboration (团队多模块协作) —— 团队成员负责不同模块，如何保证最终效果统一是主要挑战。Solution: 通过提前确定视觉规范、UI风格和资产方向，加强不同模块之间的协调。',
-      'Reflection (反思与展望) —— 如果继续开发，《迭代》可以进一步优化：增加更完整的叙事线索；丰富玩家与环境的互动方式；优化关卡节奏与反馈机制；建立更加系统化的视觉资产库。通过进一步结合技术美术与交互设计，让游戏世界不仅被观看，也能够被玩家感知和影响。'
+      '以温暖柔和的治愈色调与圆润有机线条构建整个视觉世界，呼应毛毡的舒适质感。',
+      '精心绘制数十组高帧率角色骨骼与逐帧动画，展现活泼萌趣的水下生物与猫咪化身。',
+      '界面设计追求低认知负荷与沉浸感，让主人可以单手轻松操作，将更多目光留在猫咪身上。'
     ],
     enDetails: [
-      'Challenge 1: Limited Production Time — With compressed Game Jam timelines, focused resources on high-priority core scenes, key visual style, and critical interactive feedback rather than inflating raw content volume.',
-      'Challenge 2: Team Collaboration — Aligned cross-functional members by establishing comprehensive style guides, UI design systems, and asset pipelines upfront.',
-      'Reflection & Future Roadmap — Further development for "Iteration" will integrate richer narrative threads, more diverse environmental interactions, refined level pacing, and systematized asset libraries to make the game world truly perceptible and interactive.'
+      'Warm pastel palette and rounded organic curves echoing the soft tactile nature of wool felt.',
+      'Handcrafted fluid 2D character and creature animations brimming with curiosity and charm.',
+      'Low-cognitive-load HUD allowing casual single-handed control so owners can keep their gaze on their cat.'
+    ]
+  },
+  {
+    title: '整合体验与反思展望',
+    enTitle: 'Integrated Experience & Reflection',
+    summary: '“同一次体验，两种玩乐方式”：实机猫咪测试验证、用户反馈与未来商业落地构想。',
+    enSummary: 'One shared session, two play pathways: real-world cat testing, owner feedback, and future scalable horizons.',
+    details: [
+      '真实猫咪测试：记录不同品种与性格猫咪对毛毡动态猎物的反应时长与兴奋度，验证设计假设。',
+      '用户反馈印证：主人在忙碌工作间隙通过轻量操作即可让猫咪充分放电，显著缓解“没时间陪猫”的内疚感。',
+      '未来拓展：模块化毛毡拼装组合、多猫家庭协作算法，以及更多元的人宠互联生态。'
+    ],
+    enDetails: [
+      'Field testing with diverse cats: recording attention spans, stalking frequencies, and engagement latency.',
+      'Owner validation: relieving pet-parent guilt by enabling joyful, effortless play during busy work sessions.',
+      'Future roadmap: modular magnetic felt expansions, multi-cat cooperative algorithms, and cross-platform companion games.'
     ]
   }
 ];
@@ -417,7 +433,8 @@ interface Experiment {
   tools: string;
   description: string;
   enDescription: string;
-  coverAnimType: 'lyrics' | 'particles' | 'web' | 'text' | 'animation' | 'irrationality';
+  coverAnimType: 'lyrics' | 'animation' | 'irrationality';
+  showcaseImages?: string[];
 }
 
 const EXPERIMENTS: Experiment[] = [
@@ -426,10 +443,16 @@ const EXPERIMENTS: Experiment[] = [
     title: '非理智边缘',
     enTitle: 'Edge of Irrationality',
     time: '2024',
-    tools: 'TouchDesigner × Body Tracking × AI Vision',
+    tools: 'TouchDesigner × Kinect × Suno × AIGC',
     description: '结合身体动作识别、实时视觉与AI文本生成，将音乐、身体、情绪与文字连接在同一体验空间。绕开逻辑与语言条框，让观众通过动作与声音反馈直接浸入情绪。',
     enDescription: 'Coupling body motion tracking, real-time visuals, and AI-generated narration to explore raw emotional currents before linguistic crystallization.',
-    coverAnimType: 'irrationality'
+    coverAnimType: 'irrationality',
+    showcaseImages: [
+      '/assets/aistudio/1_18734daa.jpg',
+      '/assets/aistudio/2_eb72faf1.jpg',
+      '/assets/aistudio/3_1a7a5177.jpg',
+      '/assets/aistudio/7_4128bbcb.jpg'
+    ]
   },
   {
     id: 'dynamic_lyrics',
@@ -439,58 +462,42 @@ const EXPERIMENTS: Experiment[] = [
     tools: 'TD × Blender × Audio Reactive',
     description: '这个实验尝试将音乐中的节奏与情绪转化为实时变化的动态图形。通过音频频谱驱动画面参数，使歌词、空间与视觉反馈形成同步关系。',
     enDescription: 'Translating lyrics and music spectrums into real-time displacement waves, creating synchronized kinetic grids.',
-    coverAnimType: 'lyrics'
-  },
-  {
-    id: 'particles',
-    title: '粒子实验',
-    enTitle: 'Particle Experiment',
-    time: '2024',
-    tools: 'TouchDesigner',
-    description: '探索万千粒子在大尺度引力场与流体动力场中的扩散、积聚与游散，以此仿真复杂而难以名状的内部情感起伏。',
-    enDescription: 'Simulating large-scale particle flow fields driven by vector noise and interactive point obstacles.',
-    coverAnimType: 'particles'
-  },
-  {
-    id: 'web_interaction',
-    title: '网页交互测试',
-    enTitle: 'Web Interaction Test',
-    time: '2024',
-    tools: 'HTML + CSS + JS',
-    description: '测试极致的微动作悬挪、物理碰撞以及符合动力学与软缓冲模型的拖拽阻尼，打磨人机连结的第一层皮肤。',
-    enDescription: 'Experimenting with spring-rigged drag vectors, elastic boxes, and tactile kinetic transitions.',
-    coverAnimType: 'web'
-  },
-  {
-    id: 'text_llm',
-    title: '生成文字实验',
-    enTitle: 'Generative Word Experiment',
-    time: '2025',
-    tools: 'TD + LLM',
-    description: '通过实时语义向量提取大语言模型输出，并在TouchDesigner中动态重组像素字型，探寻人工智能冰冷符号下的拟态温度。',
-    enDescription: 'Coupling LLM semantic output streams with fluid dynamic grid lettering for living texts.',
-    coverAnimType: 'text'
+    coverAnimType: 'lyrics',
+    showcaseImages: [
+      '/assets/aistudio/image_7d5c4493.png',
+      '/assets/aistudio/image_0fe21030.png',
+      '/assets/aistudio/image_d15f6338.png',
+      '/assets/aistudio/image_24e88015.png'
+    ]
   },
   {
     id: 'character_anim',
     title: '角色动画实验',
     enTitle: 'Character Animation Experiment',
     time: '2024',
-    tools: 'Unity',
+    tools: 'Unity × Blender',
     description: '实验非线性动力步态与逆向运动学（IK）在微重力软体小人上的实时力学响应，还原虚拟世界中的惯性与拉扯。',
     enDescription: 'Applying Inverse Kinematics and ragdoll gravity centers to inspect procedural organic gait cycles.',
-    coverAnimType: 'animation'
+    coverAnimType: 'animation',
+    showcaseImages: [
+      '/assets/aistudio/image_0618c1a9.png',
+      '/assets/aistudio/image_dca8aae2.png',
+      '/assets/aistudio/image_90287f03.png',
+      '/assets/aistudio/image_641026b0.png',
+      '/assets/aistudio/image_9c9bdeac.png',
+      '/assets/aistudio/image_7e33c6a1.png'
+    ]
   }
 ];
 
-const renderExperimentCover = (type: 'lyrics' | 'particles' | 'web' | 'text' | 'animation' | 'irrationality') => {
+const renderExperimentCover = (type: 'lyrics' | 'animation' | 'irrationality', language: AppLanguage = 'zh-CN') => {
   if (type === 'irrationality') {
     return (
       <div className="w-full h-full bg-[#0d1117] flex flex-col justify-between relative overflow-hidden select-none border border-stone-800 group">
         <div className="absolute inset-0 z-0">
           <img 
             src="/src/assets/作品集/非理性边缘/非理性边缘海报.png"
-            alt="非理智边缘海报"
+            alt={selectText(language, '非理智边缘海报', 'Edge of Irrationality Poster')}
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover opacity-80 group-hover:opacity-95 group-hover:scale-105 transition-all duration-500"
           />
@@ -529,203 +536,82 @@ const renderExperimentCover = (type: 'lyrics' | 'particles' | 'web' | 'text' | '
   }
   if (type === 'lyrics') {
     return (
-      <div className="w-full h-full bg-stone-950 flex flex-col justify-between p-3 select-none overflow-hidden relative">
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#ff6b21_1px,transparent_1px)] [background-size:12px_12px]" />
-        
-        <div className="flex-1 flex flex-col justify-center space-y-1.5 font-mono text-[9px] text-[#ff6b21] font-bold">
-          <motion.div 
-            animate={{ x: [-100, 10] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-            className="whitespace-nowrap tracking-widest opacity-80"
-          >
-            KINETIC LYRIC LAB // WAVE PATTERN
-          </motion.div>
-          <motion.div 
-            animate={{ x: [10, -100] }}
-            transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-            className="whitespace-nowrap tracking-wider font-extrabold text-white"
-          >
-            REALTIME GENERATIVE TYPOGRAPHY RIPPLES
-          </motion.div>
-          <motion.div 
-            animate={{ x: [-80, 20] }}
-            transition={{ duration: 7, repeat: Infinity, ease: "linear" }}
-            className="whitespace-nowrap tracking-widest opacity-60"
-          >
-            AUDIO FREQUENCY DISPLACEMENT FIELD
-          </motion.div>
-        </div>
-
-        <div className="h-10 w-full flex items-end gap-[2px] border-t border-stone-800 pt-1">
-          {Array.from({ length: 16 }).map((_, i) => (
-            <motion.div
-              key={i}
-              className="flex-1 bg-[#ff6b21]"
-              animate={{ height: [`${20 + Math.random() * 80}%`, `${15 + Math.random() * 40}%`, `${30 + Math.random() * 70}%`] }}
-              transition={{ duration: 0.5 + Math.random() * 0.7, repeat: Infinity, ease: "easeInOut" }}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (type === 'particles') {
-    return (
-      <div className="w-full h-full bg-[#1c1917] flex flex-col items-center justify-center p-3 relative overflow-hidden select-none">
-        <svg viewBox="0 0 100 100" className="w-full h-full absolute inset-0 opacity-45">
-          <circle cx="50" cy="50" r="35" stroke="#44403c" strokeDasharray="2 3" fill="none" strokeWidth="0.5" />
-          <circle cx="50" cy="50" r="22" stroke="#292524" strokeDasharray="1 2" fill="none" strokeWidth="0.5" />
-          
-          <motion.circle 
-            cx="50" 
-            cy="50" 
-            r="4.5" 
-            fill="#feb73d" 
-            animate={{ r: [3.5, 6, 3.5], opacity: [0.6, 1, 0.6] }}
-            transition={{ duration: 2, repeat: Infinity }}
+      <div className="w-full h-full bg-[#090b0f] flex flex-col justify-between relative overflow-hidden select-none border border-stone-800 group">
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          <img
+            src="/assets/aistudio/image_7d5c4493.png"
+            alt={selectText(language, '动态歌词海报', 'Dynamic Lyric Poster')}
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover object-center scale-[1.48] opacity-85 group-hover:opacity-100 group-hover:scale-[1.58] transition-all duration-500"
           />
+        </div>
 
-          {Array.from({ length: 8 }).map((_, i) => {
-            const angle = (i * Math.PI) / 4;
-            const r = 24 + (i % 2) * 8;
-            return (
-              <motion.circle
+        {/* Subtle CRT Scanline overlay */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.4)_50%)] bg-[length:100%_4px] pointer-events-none z-10 opacity-60" />
+
+        {/* Top HUD Badge */}
+        <div className="relative z-20 flex justify-between items-center p-2 text-[7px] font-mono text-amber-300 font-black tracking-wider bg-black/60 backdrop-blur-[2px]">
+          <span className="flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+            AUDIO REACTIVE
+          </span>
+          <span>KINETIC POSTER</span>
+        </div>
+
+        {/* Bottom Audio Spectrum Indicator */}
+        <div className="relative z-20 p-2 bg-gradient-to-t from-black via-black/75 to-transparent flex items-end justify-between">
+          <div className="flex gap-[2px] items-end h-4">
+            {[35, 70, 50, 95, 60, 85, 40, 100, 55, 75].map((h, i) => (
+              <motion.div
                 key={i}
-                r="1.8"
-                fill="#fed7aa"
-                animate={{
-                  cx: [
-                    50 + Math.cos(angle) * r,
-                    50 + Math.cos(angle + Math.PI) * r,
-                    50 + Math.cos(angle + Math.PI * 2) * r
-                  ],
-                  cy: [
-                    50 + Math.sin(angle) * r,
-                    50 + Math.sin(angle + Math.PI) * r,
-                    50 + Math.sin(angle + Math.PI * 2) * r
-                  ]
-                }}
-                transition={{ duration: 4 + (i % 3) * 2, repeat: Infinity, ease: "linear" }}
+                className="w-1 bg-amber-400 shadow-[0_0_4px_rgba(251,191,36,0.7)]"
+                animate={{ height: [`${h * 0.25}%`, `${h}%`, `${h * 0.35}%`] }}
+                transition={{ duration: 0.6 + (i % 4) * 0.2, repeat: Infinity, ease: 'easeInOut' }}
               />
-            );
-          })}
-        </svg>
-
-        <div className="absolute top-2 left-2 text-[6px] font-mono text-stone-550 tracking-widest uppercase font-black">
-          VECTOR FIELD TRACE v1.2
+            ))}
+          </div>
+          <span className="text-[7.5px] font-mono text-amber-200 font-bold tracking-widest uppercase">
+            EARPHONE // SYNC
+          </span>
         </div>
-      </div>
-    );
-  }
-
-  if (type === 'web') {
-    return (
-      <div className="w-full h-full bg-[#faf5f0] flex items-center justify-center p-3 border border-stone-200 relative overflow-hidden select-none">
-        <div className="absolute inset-2 border border-dashed border-stone-300 flex flex-col justify-between p-2">
-          <div className="flex justify-between items-center text-[6px] font-mono text-stone-400 font-bold">
-            <span>DAMPED OSCILLATOR</span>
-            <span>GRID: ACTIVE</span>
-          </div>
-
-          <div className="relative w-full h-24 flex items-center justify-center">
-            <svg viewBox="0 0 100 60" className="w-full h-full absolute inset-0">
-              <motion.path 
-                d="M 10 30 Q 50 30 90 30" 
-                fill="none" 
-                stroke="#1c1917" 
-                strokeWidth="1.2"
-                animate={{ d: ["M 10 30 Q 50 15 90 30", "M 10 30 Q 50 45 90 30", "M 10 30 Q 50 30 90 30"] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-              />
-              <motion.circle 
-                r="4.5" 
-                fill="#D08465" 
-                stroke="#1c1917" 
-                strokeWidth="1.5"
-                animate={{ cx: [50, 50, 50], cy: [15, 45, 30] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-              />
-            </svg>
-          </div>
-
-          <div className="flex justify-between text-[6px] font-mono text-stone-400">
-            <span>STIFFNESS: 15N/M</span>
-            <span>REST: READY</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === 'text') {
-    return (
-      <div className="w-full h-full bg-[#0a0f0d] flex flex-col justify-between p-3 relative overflow-hidden select-none border border-stone-900/30">
-        <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:8px_8px]" />
-
-        <div className="flex justify-between text-[6px] font-mono text-[#10b981] tracking-wider opacity-80">
-          <span>SEMANTIC ENCODER</span>
-          <span>TD × LLM</span>
-        </div>
-
-        <div className="flex-1 flex flex-col justify-center space-y-1 font-mono text-[8.5px] text-[#10b981]">
-          <div className="font-serif text-[11px] text-white tracking-widest text-center my-1 select-none flex items-center justify-center gap-1">
-            <motion.span 
-              animate={{ opacity: [0.2, 1, 0.2] }} 
-              transition={{ duration: 1.5, repeat: Infinity }}
-              className="text-[#10b981]"
-            >
-              ●
-            </motion.span>
-            <span>言语重叠</span>
-          </div>
-          <div className="text-[6.5px] text-stone-500 font-bold overflow-hidden h-6 leading-tight flex flex-col items-center">
-            <motion.p 
-              className="whitespace-nowrap animate-pulse"
-              animate={{ y: [0, -16] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-            >
-              LLM_SYS_INIT_PROMPT_EMBEDDINGS
-            </motion.p>
-          </div>
-        </div>
-
-        <div className="h-1 bg-[#10b981] w-full" />
       </div>
     );
   }
 
   if (type === 'animation') {
     return (
-      <div className="w-full h-full bg-stone-950 flex flex-col justify-between p-3 relative overflow-hidden select-none border border-stone-850">
-        <svg viewBox="0 0 100 80" className="w-full h-full absolute inset-0 opacity-80">
-          <g transform="translate(50, 40)">
-            <motion.line
-              x1="0" y1="-20" x2="0" y2="10"
-              stroke="#e11d48" strokeWidth="2"
-              animate={{ rotate: [-6, 6, -6] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.line
-              x1="0" y1="10" x2="-15" y2="25"
-              stroke="#f43f5e" strokeWidth="1.5"
-              animate={{ rotate: [-15, 15, -15] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.line
-              x1="0" y1="10" x2="15" y2="25"
-              stroke="#f43f5e" strokeWidth="1.5"
-              animate={{ rotate: [15, -15, 15] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <circle cx="0" cy="-20" r="4" fill="#f43f5e" />
-            <circle cx="0" cy="10" r="3" fill="#e11d48" />
-          </g>
-        </svg>
+      <div className="w-full h-full bg-[#0e0b10] flex flex-col justify-between relative overflow-hidden select-none border border-stone-800 group">
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          <img
+            src="/assets/aistudio/image_dca8aae2.png"
+            alt={selectText(language, '角色动画实验', 'Character Animation Experiment')}
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover object-center scale-[1.24] opacity-85 group-hover:opacity-100 group-hover:scale-[1.32] transition-all duration-500"
+          />
+        </div>
 
-        <div className="flex justify-between text-[6px] font-mono text-rose-500">
-          <span>IK ENGINE v0.98</span>
-          <span>SKELETON BONES: ACTIVE</span>
+        {/* Subtle CRT Scanline overlay */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.4)_50%)] bg-[length:100%_4px] pointer-events-none z-10 opacity-55" />
+
+        {/* Top HUD Badge */}
+        <div className="relative z-20 flex justify-between items-center p-2 text-[7px] font-mono text-rose-300 font-black tracking-wider bg-black/60 backdrop-blur-[2px]">
+          <span className="flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />
+            IK RIGGING
+          </span>
+          <span>UNITY × BLENDER</span>
+        </div>
+
+        {/* Bottom Animation Timeline Indicator */}
+        <div className="relative z-20 p-2 bg-gradient-to-t from-black via-black/75 to-transparent flex items-end justify-between">
+          <div className="flex gap-1 items-center">
+            <span className="w-2 h-1 bg-rose-400/90" />
+            <span className="w-4 h-1 bg-rose-300/70" />
+            <span className="w-1.5 h-1 bg-rose-400/90" />
+          </div>
+          <span className="text-[7.5px] font-mono text-rose-200 font-bold tracking-widest uppercase">
+            SCENE // 06 FRAMES
+          </span>
         </div>
       </div>
     );
@@ -734,187 +620,32 @@ const renderExperimentCover = (type: 'lyrics' | 'particles' | 'web' | 'text' | '
   return null;
 };
 
-const renderDetailDiagrams = (type: 'lyrics' | 'particles' | 'web' | 'text' | 'animation' | 'irrationality') => {
-  if (type === 'lyrics') {
-    return (
-      <div className="grid grid-cols-2 gap-4 my-4">
-        <div className="border border-stone-300 p-2.5 bg-stone-50/50 flex flex-col justify-between h-36">
-          <div className="font-mono text-[7px] text-stone-400 font-bold uppercase">FIG 01 // ACC ACOUSTIC SPECTRAL MATRIX</div>
-          <svg viewBox="0 0 100 50" className="w-full h-16">
-            <polyline
-              fill="none"
-              stroke="#D08465"
-              strokeWidth="1.2"
-              points="0,40 15,35 30,12 45,42 60,15 75,32 90,6 100,28"
-            />
-            <line x1="0" y1="25" x2="100" y2="25" stroke="#e0e0e0" strokeWidth="0.5" strokeDasharray="2 2" />
-          </svg>
-          <div className="font-mono text-[6px] text-stone-500 font-extrabold text-right">TD CHATTER RESPONSE OVERRIDE</div>
-        </div>
-        <div className="border border-stone-300 p-2.5 bg-stone-50/50 flex flex-col justify-between h-36">
-          <div className="font-mono text-[7px] text-stone-400 font-bold uppercase">FIG 02 // BLENDER WEB UV DISPLACEMENT FRAME</div>
-          <svg viewBox="0 0 100 50" className="w-full h-16">
-            <rect x="20" y="5" width="60" height="40" fill="none" stroke="#78716c" strokeWidth="0.8" />
-            <line x1="20" y1="5" x2="80" y2="45" stroke="#e7e5e4" strokeWidth="0.5" />
-            <line x1="80" y1="5" x2="20" y2="45" stroke="#e7e5e4" strokeWidth="0.5" />
-            <circle cx="50" cy="25" r="11" fill="none" stroke="#D08465" strokeWidth="1" />
-          </svg>
-          <div className="font-mono text-[6px] text-stone-500 font-extrabold text-right">3D SHADER DEPTH GRAPH</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === 'particles') {
-    return (
-      <div className="grid grid-cols-2 gap-4 my-4">
-        <div className="border border-stone-300 p-2.5 bg-stone-50/50 flex flex-col justify-between h-36">
-          <div className="font-mono text-[7px] text-stone-400 font-bold uppercase">FIG 01 // DYNAMIC GRADIAL VECTOR NOISE FIELD</div>
-          <svg viewBox="0 0 100 50" className="w-full h-16 stroke-stone-500 fill-none" strokeWidth="0.5">
-            <path d="M5,10 Q25,5 45,15 T95,10" />
-            <path d="M5,25 Q25,35 50,20 T95,30" />
-            <circle cx="50" cy="22" r="2.5" fill="#D08465" />
-          </svg>
-          <div className="font-mono text-[6px] text-stone-500 font-extrabold text-right">PERLIN GRADIENT FIELD</div>
-        </div>
-        <div className="border border-stone-300 p-2.5 bg-stone-50/50 flex flex-col justify-between h-36">
-          <div className="font-mono text-[7px] text-stone-400 font-bold uppercase">FIG 02 // MASS DENSITIES OVER TIMELINE</div>
-          <svg viewBox="0 0 100 50" className="w-full h-16">
-            <rect x="15" y="10" width="10" height="30" fill="#78716c" />
-            <rect x="35" y="20" width="10" height="20" fill="#a8a29e" />
-            <rect x="55" y="5" width="10" height="35" fill="#D08465" />
-            <rect x="75" y="15" width="10" height="25" fill="#d6d3d1" />
-          </svg>
-          <div className="font-mono text-[6px] text-stone-500 font-extrabold text-right">STABLE BOUND BOUNDS</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === 'web') {
-    return (
-      <div className="grid grid-cols-2 gap-4 my-4">
-        <div className="border border-stone-300 p-2.5 bg-stone-50/50 flex flex-col justify-between h-36">
-          <div className="font-mono text-[7px] text-stone-400 font-bold uppercase">FIG 01 // HOVER DRAG DECAY DAMPING</div>
-          <svg viewBox="0 0 100 50" className="w-full h-16">
-            <path
-              d="M0,25 Q12,5 24,25 T48,25 T72,25 T96,25"
-              fill="none"
-              stroke="#D08465"
-              strokeWidth="1.2"
-            />
-          </svg>
-          <div className="font-mono text-[6px] text-stone-500 font-extrabold text-right">F_DECAY = -kX - cV LOG</div>
-        </div>
-        <div className="border border-stone-300 p-2.5 bg-stone-50/50 flex flex-col justify-between h-36">
-          <div className="font-mono text-[7px] text-stone-400 font-bold uppercase">FIG 02 // SPRING LAYOUT BOUND BOX</div>
-          <div className="flex-1 flex items-center justify-center">
-            <div className="w-14 h-10 border border-dashed border-stone-400 flex items-center justify-center rounded gap-1 scale-90">
-              <span className="w-2.5 h-2.5 bg-orange-600 rounded-full" />
-              <span className="w-8 h-1 bg-stone-900" />
-            </div>
-          </div>
-          <div className="font-mono text-[6px] text-stone-500 font-extrabold text-right">MATRIX ACCENT SHEAR</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === 'text') {
-    return (
-      <div className="grid grid-cols-2 gap-4 my-4">
-        <div className="border border-stone-300 p-2.5 bg-stone-50/50 flex flex-col justify-between h-36">
-          <div className="font-mono text-[7px] text-stone-400 font-bold uppercase">FIG 01 // TEXT VECTOR DISTANCE PLOT</div>
-          <svg viewBox="0 0 100 50" className="w-full h-16" fill="none">
-            <circle cx="35" cy="25" r="14" stroke="#78716c" strokeWidth="0.5" />
-            <circle cx="65" cy="25" r="14" stroke="#D08465" strokeWidth="0.5" />
-            <path d="M35,25 Q50,42 65,25" stroke="#D08465" strokeWidth="0.8" />
-          </svg>
-          <div className="font-mono text-[6px] text-stone-500 font-extrabold text-right">LLM ENTRAINER WEIGHTS</div>
-        </div>
-        <div className="border border-stone-300 p-2.5 bg-stone-50/50 flex flex-col justify-between h-36">
-          <div className="font-mono text-[7px] text-stone-400 font-bold uppercase">FIG 02 // TD TEXT INTEGRATOR ENGINE</div>
-          <div className="flex-1 flex flex-col justify-center font-mono text-[6px] text-stone-600 font-bold space-y-1 bg-stone-100 p-1 rounded">
-            <div>import {'{ fluid }'} from 'td-gl';</div>
-            <div className="text-orange-600">const val = model.entropy();</div>
-            <div>shader.u_fluid(val * 12.5);</div>
-          </div>
-          <div className="font-mono text-[6px] text-stone-500 font-extrabold text-right">GLSL DISPLACEMENT CORRELATION</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === 'irrationality') {
-    return (
-      <div className="grid grid-cols-2 gap-4 my-4">
-        <div className="border border-stone-300 p-2.5 bg-stone-50/50 flex flex-col justify-between h-36">
-          <div className="font-mono text-[7px] text-stone-400 font-bold uppercase">FIG 01 // KINETIC BODY TRACKING MESH</div>
-          <svg viewBox="0 0 100 50" className="w-full h-16 stroke-cyan-600 fill-none" strokeWidth="0.8">
-            <circle cx="50" cy="12" r="5" stroke="#0891b2" fill="#cffafe" />
-            <line x1="50" y1="17" x2="50" y2="34" stroke="#0891b2" strokeWidth="1.2" />
-            <line x1="50" y1="22" x2="30" y2="15" stroke="#0891b2" />
-            <line x1="50" y1="22" x2="70" y2="28" stroke="#0891b2" />
-            <line x1="50" y1="34" x2="36" y2="48" stroke="#0891b2" />
-            <line x1="50" y1="34" x2="64" y2="48" stroke="#0891b2" />
-            <circle cx="30" cy="15" r="2" fill="#0891b2" />
-            <circle cx="70" cy="28" r="2" fill="#0891b2" />
-            <circle cx="36" cy="48" r="2" fill="#0891b2" />
-            <circle cx="64" cy="48" r="2" fill="#0891b2" />
-          </svg>
-          <div className="font-mono text-[6px] text-stone-500 font-extrabold text-right">OPTICAL POSE VECTOR PIPELINE</div>
-        </div>
-        <div className="border border-stone-300 p-2.5 bg-stone-50/50 flex flex-col justify-between h-36">
-          <div className="font-mono text-[7px] text-stone-400 font-bold uppercase">FIG 02 // TD GENERATIVE TYPOGRAPHY FIELD</div>
-          <svg viewBox="0 0 100 50" className="w-full h-16">
-            <path d="M5,25 Q25,5 50,25 T95,25" fill="none" stroke="#0891b2" strokeWidth="1.2" />
-            <path d="M5,35 Q30,15 55,35 T95,35" fill="none" stroke="#7dd3fc" strokeWidth="0.8" strokeDasharray="2 2" />
-            <text x="50" y="44" textAnchor="middle" className="fill-stone-600 font-mono text-[5.5px]">AI LATENT STREAM</text>
-          </svg>
-          <div className="font-mono text-[6px] text-stone-500 font-extrabold text-right">NEURAL LATENT PROJECTION</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === 'animation') {
-    return (
-      <div className="grid grid-cols-2 gap-4 my-4">
-        <div className="border border-stone-300 p-2.5 bg-stone-50/50 flex flex-col justify-between h-36">
-          <div className="font-mono text-[7px] text-stone-400 font-bold uppercase">FIG 01 // INVERSE KINEMATICS JOINT WIRE</div>
-          <svg viewBox="0 0 100 50" className="w-full h-16" fill="none" strokeWidth="0.8">
-            <line x1="20" y1="40" x2="50" y2="15" stroke="#78716c" />
-            <line x1="50" y1="15" x2="80" y2="35" stroke="#D08465" />
-            <circle cx="20" cy="40" r="2" fill="#78716c" />
-            <circle cx="50" cy="15" r="2" fill="#D08465" />
-            <circle cx="80" cy="35" r="2" fill="#D08465" />
-          </svg>
-          <div className="font-mono text-[6px] text-stone-500 font-extrabold text-right">IK MASS ANGULAR ACCEL</div>
-        </div>
-        <div className="border border-stone-300 p-2.5 bg-stone-50/50 flex flex-col justify-between h-36">
-          <div className="font-mono text-[7px] text-stone-400 font-bold uppercase">FIG 02 // DYNAMIC COEFFICIENT OF INERTIA</div>
-          <svg viewBox="0 0 100 50" className="w-full h-16" fill="none">
-            <path d="M10,40 Q25,8 50,30 T90,40" stroke="#D08465" strokeWidth="1" />
-            <line x1="10" y1="40" x2="90" y2="40" stroke="#dddddd" strokeWidth="0.5" />
-          </svg>
-          <div className="font-mono text-[6px] text-stone-500 font-extrabold text-right">G_FORCE TORQUE MATRIX</div>
-        </div>
-      </div>
-    );
-  }
-
+const renderDetailDiagrams = (_type: 'lyrics' | 'animation' | 'irrationality') => {
   return null;
 };
 
-export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnterWorld, isDialogueCompleted }) => {
+export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({
+  language,
+  onEnterWorld,
+  onEnterAuthor,
+  isDialogueCompleted,
+  visitedProjectIds,
+  onMarkProjectVisited,
+  visitedSlideshowIds,
+  onMarkSlideshowVisited
+}) => {
   // Constrain card count to exactly 5 as requested
   const DISPLAY_PROJECTS = PROJECTS.slice(0, 5);
   
   const [activeProject, setActiveProject] = useState<Project | null>(null);
-  const [visitedNodes, setVisitedNodes] = useState<string[]>([]);
+  const [localVisitedNodes, setLocalVisitedNodes] = useState<string[]>([]);
+  const visitedNodes = visitedProjectIds ?? localVisitedNodes;
+  const [localVisitedSlideshows, setLocalVisitedSlideshows] = useState<string[]>([]);
+  const visitedSlideshows = visitedSlideshowIds ?? localVisitedSlideshows;
   const [isSynthPlaying, setIsSynthPlaying] = useState<string | null>(null);
   const [expandedSection, setExpandedSection] = useState<number | null>(0);
-  const [selectedExperiment, setSelectedExperiment] = useState<any | null>(null);
+  const [selectedExperiment, setSelectedExperiment] = useState<Experiment | null>(null);
+  const [activeExperimentImageIdx, setActiveExperimentImageIdx] = useState<number>(0);
 
   // States for Static Portfolio Slideshow Viewer
   const [isSlideshowOpen, setIsSlideshowOpen] = useState<boolean>(false);
@@ -922,6 +653,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
 
   // States to track hovered card ID for spotlight glow/dim effect
   const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
+  const [isSlideshowBtnHovered, setIsSlideshowBtnHovered] = useState<boolean>(false);
 
   // Preload project static portfolio images helper
   const preloadProjectSlides = (projId: string) => {
@@ -932,10 +664,24 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
     });
   };
 
-  // Preload all portfolio images upon mounting to guarantee instant, smooth transitions
+  // Preload all portfolio images, experiment showcase images & apple icons upon mounting
   useEffect(() => {
     Object.values(assets.images.portfolioProjects).forEach((projConfig) => {
+      if (projConfig.unreadIconSrc) {
+        const img = new Image();
+        img.src = projConfig.unreadIconSrc;
+      }
+      if (projConfig.readIconSrc) {
+        const img = new Image();
+        img.src = projConfig.readIconSrc;
+      }
       projConfig.staticPortfolioImages?.forEach((src) => {
+        const img = new Image();
+        img.src = src;
+      });
+    });
+    EXPERIMENTS.forEach((exp) => {
+      exp.showcaseImages?.forEach((src) => {
         const img = new Image();
         img.src = src;
       });
@@ -971,7 +717,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
     { id: 'drift_of_the_unfixed', color: '#32c0b9', badge: 'ARCH-01' },
     { id: 'animism', color: '#fed7aa', badge: 'ARCH-02' },
     { id: 'wuxingxing', color: '#ffb8d1', badge: 'ARCH-03' },
-    { id: 'iteration', color: '#88a4d3', badge: 'ARCH-04' },
+    { id: 'maobuki', color: '#f59e0b', badge: 'ARCH-04' },
     { id: 'explorations_archive', color: '#ffe0ea', badge: 'ARCH-05' }
   ];
 
@@ -987,28 +733,46 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
   const handleProjectClick = (proj: Project) => {
     setActiveProject(proj);
     setIsSlideshowOpen(false);
+    setIsSlideshowBtnHovered(false);
     setCurrentSlideIndex(0);
     // Explicitly preload all static images for this clicked project
     preloadProjectSlides(proj.id);
-    if (!visitedNodes.includes(proj.id)) {
-      setVisitedNodes((prev) => [...prev, proj.id]);
+    if (onMarkProjectVisited) {
+      onMarkProjectVisited(proj.id);
+    }
+    if (!localVisitedNodes.includes(proj.id)) {
+      setLocalVisitedNodes((prev) => [...prev, proj.id]);
     }
     audioManager.playChime();
   };
 
   const handleCloseDetail = () => {
     setIsSlideshowOpen(false);
+    setIsSlideshowBtnHovered(false);
     setActiveProject(null);
     audioManager.playClick();
   };
 
   const handleOpenSlideshow = () => {
     setCurrentSlideIndex(0);
+    setIsSlideshowBtnHovered(false);
     setIsSlideshowOpen(true);
+    if (activeProject) {
+      if (onMarkSlideshowVisited) {
+        onMarkSlideshowVisited(activeProject.id);
+      }
+      if (!localVisitedSlideshows.includes(activeProject.id)) {
+        setLocalVisitedSlideshows((prev) => [...prev, activeProject.id]);
+      }
+    }
     audioManager.playClick();
   };
 
-  const handleCloseSlideshow = () => {
+  const handleCloseSlideshow = (e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     setIsSlideshowOpen(false);
     audioManager.playClick();
   };
@@ -1023,7 +787,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
     if (projId === 'drift_of_the_unfixed') chords = [261.63, 329.63, 392.00, 523.25];
     else if (projId === 'animism') chords = [293.66, 349.23, 440.00, 587.33];
     else if (projId === 'wuxingxing') chords = [329.63, 392.00, 493.88, 659.25];
-    else if (projId === 'iteration') chords = [349.23, 440.00, 523.25, 698.46];
+    else if (projId === 'maobuki' || projId === 'iteration') chords = [349.23, 440.00, 523.25, 698.46];
     else if (projId === 'explorations_archive') chords = [392.00, 493.88, 587.33, 783.99];
 
     chords.forEach((freq, idx) => {
@@ -1038,13 +802,13 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
     }, chords.length * 160 + 100);
   };
 
-  // Organic, staggered untidy parameters: default vertical shifts & micro-rotations to break robotic order
+  // Organic, staggered untidy parameters: default vertical shifts, micro-rotations & irregular apple icon seam placements
   const staggeredConfigs = [
-    { baseY: -12, rotate: -4.5, floatDuration: 3.2 },
-    { baseY: 8, rotate: 2.5, floatDuration: 4.1 },
-    { baseY: -22, rotate: -1.8, floatDuration: 3.6 },
-    { baseY: 14, rotate: 3.2, floatDuration: 4.5 },
-    { baseY: -6, rotate: -2.8, floatDuration: 3.8 }
+    { baseY: -12, rotate: -4.5, floatDuration: 3.2, appleLeft: '73%', appleTop: 171, appleRotate: -14 },
+    { baseY: 8, rotate: 2.5, floatDuration: 4.1, appleLeft: '66%', appleTop: 179, appleRotate: 16 },
+    { baseY: -22, rotate: -1.8, floatDuration: 3.6, appleLeft: '79%', appleTop: 173, appleRotate: -11 },
+    { baseY: 14, rotate: 3.2, floatDuration: 4.5, appleLeft: '69%', appleTop: 169, appleRotate: 15 },
+    { baseY: -6, rotate: -2.8, floatDuration: 3.8, appleLeft: '76%', appleTop: 177, appleRotate: -17 }
   ];
 
   // Blueprint SVG Vector Graphic details with measurement lines
@@ -1127,6 +891,29 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
         <circle cx="500" cy="350" r="220" strokeWidth="0.5" strokeDasharray="1 8" />
       </svg>
 
+      {/* Top-Right Author Page White UI Button (Fruit Gallery View) */}
+      <AnimatePresence>
+        {!activeProject && !isSlideshowOpen && onEnterAuthor && (
+          <motion.button
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => {
+              audioManager.playUI1();
+              onEnterAuthor();
+            }}
+            style={{ borderRadius: '2px' }}
+            className="absolute top-20 right-6 md:top-24 md:right-10 z-30 bg-white/90 hover:bg-white backdrop-blur-md border border-stone-200/90 hover:border-stone-300 text-stone-800 hover:text-stone-950 px-4 py-2 shadow-[0_6px_22px_rgba(0,0,0,0.07)] hover:shadow-[0_8px_26px_rgba(0,0,0,0.12)] font-wenkai md:font-serif text-xs sm:text-[13px] font-bold tracking-wider flex items-center gap-2 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 select-none group"
+            id="btn_fruit_to_author"
+          >
+            <User size={13} className="text-stone-500 group-hover:text-stone-900 transition-colors" />
+            <span>{selectText(language, '作者页', 'Author')}</span>
+            <span className="font-mono text-[11px] text-stone-400 group-hover:text-stone-800 group-hover:translate-x-0.5 transition-all">→</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       <AnimatePresence mode="wait">
         {!activeProject ? (
           /* ================= 3D STACK GALLERY VIEW ================= */
@@ -1138,13 +925,6 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
             transition={{ duration: 0.4 }}
             className="w-full max-w-6xl flex flex-col items-center z-10"
           >
-            {/* Header statement */}
-            <div className="text-center max-w-2xl mb-6 px-4">
-              <span className="font-mono text-[9px] text-stone-500 tracking-[0.3em] font-bold block">
-                [ {isEnglish ? 'AMBIENT FLOATING GALERIE' : '物换星移 · 微重力悬浮纸页'} ]
-              </span>
-            </div>
-
             {/* Core Interactive Platform Viewport with clean standard layout */}
             <div 
               className="w-full flex flex-col md:flex-row items-center justify-center gap-6 lg:gap-8 py-10 px-4 select-none relative max-w-6xl"
@@ -1152,13 +932,25 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
               {DISPLAY_PROJECTS.map((proj, idx) => {
                 const conf = configs.find(c => c.id === proj.id) || configs[0];
                 const isVisited = visitedNodes.includes(proj.id);
+                const projectAssetConfig = assets.images.portfolioProjects[proj.id];
 
                 // Get staggered floating templates
-                const stag = staggeredConfigs[idx] || { baseY: 0, rotate: 0, floatDuration: 3 };
+                const stag = staggeredConfigs[idx] || {
+                  baseY: 0,
+                  rotate: 0,
+                  floatDuration: 3,
+                  appleLeft: '64%',
+                  appleTop: 175,
+                  appleRotate: -12
+                };
 
                 // Handle spotlight states
                 const isThisCardHovered = hoveredCardId === proj.id;
                 const someCardIsHovered = hoveredCardId !== null;
+                const isAppleRead = isVisited || isThisCardHovered;
+                const appleIconSrc = isAppleRead
+                  ? projectAssetConfig?.readIconSrc
+                  : projectAssetConfig?.unreadIconSrc;
 
                 // Opacity dimming: unhovered ones down to 0.3
                 let finalOpacity = 0.95;
@@ -1209,6 +1001,30 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                     onClick={() => handleProjectClick(proj)}
                     className="group cursor-pointer shrink-0 relative"
                   >
+                    {/* Per-project Apple Icon positioned irregularly along image/text seam (Unread = whole apple, Read/Hover = sliced apple) */}
+                    {appleIconSrc && (
+                      <div
+                        style={{
+                          left: stag.appleLeft,
+                          top: `${stag.appleTop}px`,
+                          transform: `translate(-50%, -50%) rotate(${stag.appleRotate}deg)`
+                        }}
+                        className="absolute w-14 h-14 md:w-[62px] md:h-[62px] z-30 pointer-events-none select-none flex items-center justify-center"
+                        title={isVisited ? selectText(language, '已读', 'Viewed') : selectText(language, '未读', 'Unread')}
+                      >
+                        <img
+                          src={appleIconSrc}
+                          alt={`${selectText(language, proj.title, proj.enTitle)} ${isAppleRead ? selectText(language, '已读', 'Read') : selectText(language, '未读', 'Unread')}`}
+                          referrerPolicy="no-referrer"
+                          className={`w-full h-full object-contain drop-shadow-[0_2px_4px_rgba(28,25,22,0.22)] transition-transform duration-300 ${
+                            proj.id === 'drift_of_the_unfixed'
+                              ? 'scale-[1.32] -translate-y-1 group-hover:scale-[1.44]'
+                              : 'group-hover:scale-[1.15]'
+                          }`}
+                        />
+                      </div>
+                    )}
+
                     {/* Twinkling 4-point stars above and below for Wuhuanxing project: staggered, pale pink fill, teal/cyan stroke */}
                     {proj.id === 'wuxingxing' && (
                       <>
@@ -1331,12 +1147,6 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                         <div className="absolute top-2 left-2 bg-stone-900 text-[#FAF8F5] text-[6.5px] font-mono tracking-wider font-extrabold px-1.5 py-0.5">
                           {conf.badge}
                         </div>
-
-                        {isVisited && (
-                          <div className="absolute top-2 right-2 bg-[#C7D4C9] text-stone-900 text-[6px] font-mono font-black px-1.5 py-0.5 border border-stone-900">
-                            READ
-                          </div>
-                        )}
                         
                         {/* Compass grid background circle */}
                         <div className="absolute bottom-1.5 right-1.5 flex items-center gap-0.5 font-mono text-[5px] text-stone-400">
@@ -1356,7 +1166,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                           <h3 className={`font-serif text-[12.5px] md:text-[13px] font-black tracking-wide line-clamp-1 leading-snug transition-colors duration-200 ${
                             isThisCardHovered ? 'text-orange-600' : 'text-stone-900'
                           }`}>
-                            {isEnglish ? proj.enTitle : proj.title}
+                            {selectText(language, proj.title, proj.enTitle)}
                           </h3>
                         </div>
 
@@ -1366,12 +1176,12 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                             {isThisCardHovered ? (
                               <span className="text-orange-600 font-black flex items-center gap-0.5 animate-pulse">
                                 <Activity size={8} className="text-orange-500" />
-                                {isEnglish ? 'EXPAND FILE' : '查阅案卷'}
+                                {selectText(language, '查阅案卷', 'EXPAND FILE')}
                               </span>
                             ) : (
                               <span className="flex items-center gap-0.5 text-stone-450">
                                 <Database size={8} />
-                                {isEnglish ? 'STABLE' : '封存'}
+                                {selectText(language, '封存', 'STABLE')}
                               </span>
                             )}
                           </span>
@@ -1397,7 +1207,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                         >
                           <div className="bg-white/95 backdrop-blur-sm border border-stone-200 shadow-lg px-3 py-2 text-center rounded-xs">
                             <p className="text-[10.5px] sm:text-[11px] text-stone-600 leading-relaxed font-sans select-none">
-                              {isEnglish ? proj.enDescription : proj.description}
+                              {selectText(language, proj.description, proj.enDescription)}
                             </p>
                           </div>
                         </motion.div>
@@ -1432,7 +1242,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
               className="flex items-center md:gap-2 gap-1 text-[11px] font-mono font-black text-stone-950 bg-white hover:bg-stone-50 border border-stone-900 px-3 py-1.5 shadow-[2px_2px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all text-left"
             >
               <ArrowLeft size={12} />
-              {isEnglish ? 'BACK TO EXHIBITION' : '← 返回 3D 陈列室'}
+              {selectText(language, '← 返回 3D 陈列室', 'BACK TO EXHIBITION')}
             </button>
 
             <div className="font-mono text-[8.5px] md:text-[10px] text-stone-600 font-extrabold flex items-center md:gap-3 gap-1.5">
@@ -1454,19 +1264,13 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                     <span>Experiments Archive</span>
                   </h3>
                   <div className="p-4 bg-[#FAF9F5] border-l-4 border-stone-950 text-xs md:text-sm text-stone-700 leading-relaxed font-bold tracking-wide select-text border border-stone-300 shadow-[3px_3px_0px_rgba(28,25,22,1)]">
-                    {isEnglish ? (
-                      <p>
-                        These experiment logs record my trajectory across multiple creative mediums. 
-                        They are not completed systems, but fragment pieces, conceptual tests, and curious attempts. 
-                        Some elements later grew into mature projects, while others stayed as sandbox creations.
-                      </p>
-                    ) : (
-                      <p>
-                        这些实验记录了我在不同媒介中的探索过程。
-                        它们并非完整项目，而是创作过程中留下的片段、测试与尝试。
-                        部分实验后来发展成为独立作品，也有一些仅仅停留在一次好奇心驱动的实践之中。
-                      </p>
-                    )}
+                    <p>
+                      {selectText(
+                        language,
+                        '这些实验记录了我在不同媒介中的探索过程。它们并非完整项目，而是创作过程中留下的片段、测试与尝试。部分实验后来发展成为独立作品，也有一些仅仅停留在一次好奇心驱动的实践之中。',
+                        'These experiment logs record my trajectory across multiple creative mediums. They are not completed systems, but fragment pieces, conceptual tests, and curious attempts. Some elements later grew into mature projects, while others stayed as sandbox creations.'
+                      )}
+                    </p>
                   </div>
                 </div>
 
@@ -1477,6 +1281,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                       key={exp.id}
                       onClick={() => {
                         setSelectedExperiment(exp);
+                        setActiveExperimentImageIdx(0);
                         audioManager.playChime();
                       }}
                       className="border-2 border-stone-900 bg-white shadow-[4px_4px_0px_rgba(28,25,22,1)] hover:shadow-[6px_6px_0px_rgba(28,25,22,1)] hover:-translate-y-0.5 transition-all cursor-pointer p-4 flex flex-col justify-between group"
@@ -1484,7 +1289,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                       <div>
                         {/* Live Cover container mimicking dynamic [封面GIF] */}
                         <div className="h-44 border border-stone-900 overflow-hidden relative mb-3 bg-[#FAF8F5]">
-                          {renderExperimentCover(exp.coverAnimType)}
+                          {renderExperimentCover(exp.coverAnimType, language)}
                         </div>
 
                         <div className="flex justify-between items-center text-[7.5px] font-mono text-stone-450 font-bold mb-1 uppercase">
@@ -1493,7 +1298,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                         </div>
 
                         <h4 className="font-serif text-[15px] font-black text-stone-900 group-hover:text-[#D08465] transition-colors">
-                          {isEnglish ? exp.enTitle : exp.title}
+                          {selectText(language, exp.title, exp.enTitle)}
                         </h4>
                         
                         <p className="font-mono text-[9px] text-[#D08465] uppercase tracking-widest font-black mt-1">
@@ -1538,17 +1343,60 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                     )}
                   </div>
 
-                  {/* Static Portfolio Viewer Entry Button */}
-                  <button
-                    onClick={handleOpenSlideshow}
-                    className="mt-4 px-3.5 py-3 border-2 border-stone-900 font-mono text-[10.5px] md:text-[11px] font-black flex items-center justify-center gap-2 md:gap-3 transition-all bg-white hover:bg-[#FAF8F5] text-stone-950 shadow-[3px_3px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_rgba(0,0,0,1)] cursor-pointer group select-none"
-                  >
-                    <Layers size={14} className="text-stone-850 group-hover:scale-110 transition-transform shrink-0" />
-                    <span className="tracking-wider">
-                      {isEnglish ? 'STATIC PORTFOLIO BROWSING' : '静态作品集项目浏览'}
-                    </span>
-                    <span className="font-mono text-xs group-hover:translate-x-1 transition-transform ml-0.5">➔</span>
-                  </button>
+                  {/* Static Portfolio Viewer Entry Button with floating Apple Icon status indicator on top-right */}
+                  {(() => {
+                    const detailProjectAssetConfig = assets.images.portfolioProjects[activeProject.id];
+                    const isSlideshowVisited = visitedSlideshows.includes(activeProject.id);
+                    const isDetailAppleRead = isSlideshowVisited || isSlideshowBtnHovered;
+                    const detailAppleIconSrc = isDetailAppleRead
+                      ? detailProjectAssetConfig?.readIconSrc
+                      : detailProjectAssetConfig?.unreadIconSrc;
+
+                    return (
+                      <div
+                        className="relative mt-4 w-full group"
+                        onMouseEnter={() => setIsSlideshowBtnHovered(true)}
+                        onMouseLeave={() => setIsSlideshowBtnHovered(false)}
+                      >
+                        <button
+                          onClick={handleOpenSlideshow}
+                          className="w-full px-3.5 py-3 border-2 border-stone-900 font-mono text-[10.5px] md:text-[11px] font-black flex items-center justify-center gap-2 md:gap-3 transition-all bg-white hover:bg-[#FAF8F5] text-stone-950 shadow-[3px_3px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_rgba(0,0,0,1)] cursor-pointer select-none"
+                        >
+                          <Layers size={14} className="text-stone-850 group-hover:scale-110 transition-transform shrink-0" />
+                          <span className="tracking-wider leading-snug text-center">
+                            {selectText(language, '静态作品集项目浏览', 'STATIC PORTFOLIO BROWSING')}
+                          </span>
+                          <span className="font-mono text-xs group-hover:translate-x-1 transition-transform ml-0.5">➔</span>
+                        </button>
+
+                        {detailAppleIconSrc && (
+                          <div
+                            onClick={handleOpenSlideshow}
+                            style={{ transform: 'translateY(-50%) rotate(12deg)' }}
+                            className="absolute top-1/2 -right-3 md:-right-4 w-14 h-14 md:w-[62px] md:h-[62px] z-20 select-none flex items-center justify-center cursor-pointer"
+                            title={
+                              isSlideshowVisited
+                                ? selectText(language, '已浏览静态画廊', 'Static gallery viewed')
+                                : selectText(language, '未浏览静态画廊', 'Static gallery unread')
+                            }
+                          >
+                            <img
+                              src={detailAppleIconSrc}
+                              alt={`${selectText(language, activeProject.title, activeProject.enTitle)} ${
+                                isDetailAppleRead ? selectText(language, '已读', 'Read') : selectText(language, '未读', 'Unread')
+                              }`}
+                              referrerPolicy="no-referrer"
+                              className={`w-full h-full object-contain drop-shadow-[0_2px_4px_rgba(28,25,22,0.22)] transition-transform duration-300 ${
+                                activeProject.id === 'drift_of_the_unfixed'
+                                  ? 'scale-[1.32] -translate-y-1 group-hover:scale-[1.44]'
+                                  : 'group-hover:scale-[1.12]'
+                              }`}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                   
                   <div className="flex justify-between text-[7.5px] font-mono text-stone-400 mt-1.5 px-1 font-bold">
                     <span>PORTFOLIO SLIDESHOW MODE</span>
@@ -1560,25 +1408,25 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                 <div className="border-2 border-stone-900 bg-[#EAD3C6]/30 p-4 border-dashed relative">
                   <h5 className="font-mono text-[9px] font-black text-stone-850 uppercase tracking-widest block mb-3 border-b border-stone-200 pb-1.5 flex items-center gap-1">
                     <Bookmark size={9} />
-                    {isEnglish ? 'SPECIFICATIONS' : '仪具规格记录'}
+                    {selectText(language, '仪具规格记录', 'SPECIFICATIONS')}
                   </h5>
                   
                   <div className="space-y-2 text-[10px] md:text-xs">
                     <div className="flex justify-between">
-                      <span className="font-mono text-stone-500 font-bold uppercase">{isEnglish ? 'CATEGORY' : '项目范畴'}</span>
+                      <span className="font-mono text-stone-500 font-bold uppercase">{selectText(language, '项目范畴', 'CATEGORY')}</span>
                       <span className="font-bold text-stone-900 text-right">{activeProject.category}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="font-mono text-stone-500 font-bold uppercase">{isEnglish ? 'DEVELOPED' : '筑造周期'}</span>
+                      <span className="font-mono text-stone-500 font-bold uppercase">{selectText(language, '筑造周期', 'DEVELOPED')}</span>
                       <span className="font-bold text-stone-900 flex items-center gap-1">
                         <Calendar size={11} />
                         {activeProject.year} / ACTIVE
                       </span>
                     </div>
                     <div className="flex justify-between whitespace-normal">
-                      <span className="font-mono text-stone-500 font-bold uppercase shrink-0">{isEnglish ? 'PARTICIPATION' : '我的角色'}</span>
+                      <span className="font-mono text-stone-500 font-bold uppercase shrink-0">{selectText(language, '我的角色', 'PARTICIPATION')}</span>
                       <span className="font-bold text-stone-900 text-right font-serif">
-                        {isEnglish ? activeProject.enRole || activeProject.role : activeProject.role}
+                        {selectText(language, activeProject.role, activeProject.enRole || activeProject.role)}
                       </span>
                     </div>
                   </div>
@@ -1596,9 +1444,9 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
 
                   {/* Master Titles */}
                   <h3 className="text-2xl md:text-3xl font-serif font-black text-stone-900 tracking-wide leading-tight">
-                    {activeProject.title}
+                    {selectText(language, activeProject.title, activeProject.enTitle || activeProject.title)}
                   </h3>
-                  {activeProject.enTitle && (
+                  {language !== 'en' && activeProject.enTitle && (
                     <p className="font-mono text-xs text-stone-500 uppercase tracking-[0.15em] font-extrabold mt-1">
                       {activeProject.enTitle}
                     </p>
@@ -1606,9 +1454,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
 
                   {/* Deep explanation text */}
                   <div className="border-l-4 border-stone-900 bg-[#FAF9F5] pl-4 p-4 my-5 select-text text-xs md:text-sm text-stone-700 leading-relaxed font-wenkai font-bold tracking-wide antialiased">
-                    {isEnglish 
-                      ? activeProject.enDescription || activeProject.description 
-                      : activeProject.description}
+                    {selectText(language, activeProject.description, activeProject.enDescription || activeProject.description)}
                   </div>
 
                   {/* Clinical milestones checklist or custom Animism/Wuxingxing accordion */}
@@ -1616,13 +1462,13 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                     <h4 className="text-[10px] font-mono text-stone-500 uppercase tracking-widest flex items-center gap-1.5 font-black border-b border-stone-200 pb-2">
                       <Award size={12} className="text-stone-900" />
                       <span>
-                        {activeProject.id === 'animism' || activeProject.id === 'wuxingxing' || activeProject.id === 'drift_of_the_unfixed' || activeProject.id === 'iteration'
-                          ? (isEnglish ? 'PROJECT FILE SECTIONS (CLICK TO EXPAND)' : '参展档案分册研究 (点击以下分卷可展开)')
-                          : (isEnglish ? 'CREATIVE RESEARCH FOOTPRINTS' : '筑造纪事印痕')}
+                        {activeProject.id === 'animism' || activeProject.id === 'wuxingxing' || activeProject.id === 'drift_of_the_unfixed' || activeProject.id === 'maobuki' || activeProject.id === 'iteration'
+                          ? selectText(language, '参展档案分册研究 (点击以下分卷可展开)', 'PROJECT FILE SECTIONS (CLICK TO EXPAND)')
+                          : selectText(language, '筑造纪事印痕', 'CREATIVE RESEARCH FOOTPRINTS')}
                       </span>
                     </h4>
 
-                    {activeProject.id === 'animism' || activeProject.id === 'wuxingxing' || activeProject.id === 'drift_of_the_unfixed' || activeProject.id === 'iteration' ? (
+                    {activeProject.id === 'animism' || activeProject.id === 'wuxingxing' || activeProject.id === 'drift_of_the_unfixed' || activeProject.id === 'maobuki' || activeProject.id === 'iteration' ? (
                       <div className="space-y-3 mt-3">
                         {(activeProject.id === 'animism' 
                           ? ANIMISM_SECTIONS 
@@ -1630,7 +1476,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                           ? WUXINGXING_SECTIONS 
                           : activeProject.id === 'drift_of_the_unfixed' 
                           ? DRIFT_SECTIONS 
-                          : ITERATION_SECTIONS).map((section, idx) => {
+                          : MAOBUKI_SECTIONS).map((section, idx) => {
                           const isExpanded = expandedSection === idx;
                           return (
                             <div 
@@ -1655,15 +1501,17 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                                       VOL. 0{idx + 1}
                                     </span>
                                     <h5 className="font-serif text-[13px] md:text-[14px] font-black text-stone-950">
-                                      {isEnglish ? section.enTitle : section.title}
+                                      {selectText(language, section.title, section.enTitle)}
                                     </h5>
                                   </div>
                                   <p className="text-[11px] text-stone-600 font-bold leading-relaxed max-w-[92%] select-text mt-0.5 whitespace-normal">
-                                    {isEnglish ? section.enSummary : section.summary}
+                                    {selectText(language, section.summary, section.enSummary)}
                                   </p>
                                 </div>
                                 <span className="font-mono text-xs text-stone-500 font-extrabold ml-2 shrink-0 select-none">
-                                  {isExpanded ? '[ 收起 - ]' : '[ 展开 + ]'}
+                                  {isExpanded
+                                    ? selectText(language, '[ 收起 - ]', '[ COLLAPSE - ]')
+                                    : selectText(language, '[ 展开 + ]', '[ EXPAND + ]')}
                                 </span>
                               </button>
 
@@ -1677,7 +1525,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                                     transition={{ duration: 0.25, ease: "easeOut" }}
                                   >
                                     <div className="p-3 bg-stone-50/30 border-t border-stone-200 space-y-2.5">
-                                      {(isEnglish ? section.enDetails : section.details).map((paragraph, pIdx) => (
+                                      {selectList(language, section.details, section.enDetails).map((paragraph, pIdx) => (
                                         <p key={pIdx} className="text-[11.5px] md:text-xs text-stone-850 leading-relaxed font-bold select-text pl-2 border-l-2 border-stone-300">
                                           {paragraph}
                                         </p>
@@ -1692,7 +1540,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                       </div>
                     ) : (
                       <ul className="space-y-2.5">
-                        {(isEnglish && activeProject.enDetails ? activeProject.enDetails : activeProject.details).map((detail, index) => (
+                        {selectList(language, activeProject.details, activeProject.enDetails || activeProject.details).map((detail, index) => (
                           <li key={index} className="text-[11.5px] md:text-xs text-stone-855 leading-relaxed flex items-start gap-2.5 font-bold">
                             <span className="mt-0.5 shrink-0 p-0.5 bg-white border border-stone-900 shadow-[1px_1px_0px_rgba(0,0,0,1)]">
                               <ShieldCheck size={9} className="text-stone-900 fill-transparent" />
@@ -1742,7 +1590,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                 <div className="border-t-2 border-stone-200 pt-5 mt-4">
                   <div className="flex items-center gap-1 text-[10px] font-mono text-stone-500 uppercase tracking-wider mb-2.5 font-black">
                     <Cpu size={12} className="text-stone-900" />
-                    <span>{isEnglish ? 'INSTRUMENT COMPOSITION' : '筑造仪具 / 技术底座'}</span>
+                    <span>{selectText(language, '筑造仪具 / 技术底座', 'INSTRUMENT COMPOSITION')}</span>
                   </div>
                   
                   <div className="flex flex-wrap gap-2">
@@ -1778,7 +1626,9 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                   animate={{ scale: 1, y: 0 }}
                   exit={{ scale: 0.95, y: 15 }}
                   transition={{ type: "spring", stiffness: 350, damping: 24 }}
-                  className="w-full max-w-lg bg-[#FAF9F5] border-2 border-stone-900 shadow-[8px_8px_0px_rgba(28,25,22,1)] p-6 relative flex flex-col cursor-default"
+                  className={`w-full ${
+                    selectedExperiment.showcaseImages?.length ? 'max-w-3xl' : 'max-w-lg'
+                  } max-h-[88vh] overflow-y-auto bg-[#FAF9F5] border-2 border-stone-900 shadow-[8px_8px_0px_rgba(28,25,22,1)] p-5 md:p-6 relative flex flex-col cursor-default`}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="absolute inset-1 border border-dashed border-stone-300 pointer-events-none" />
@@ -1790,7 +1640,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                         LAB EXPERIMENT REC N°0{EXPERIMENTS.indexOf(selectedExperiment) + 1} // {selectedExperiment.time}
                       </span>
                       <h4 className="text-xl font-serif font-black text-stone-900">
-                        {isEnglish ? selectedExperiment.enTitle : selectedExperiment.title}
+                        {selectText(language, selectedExperiment.title, selectedExperiment.enTitle)}
                       </h4>
                     </div>
                     
@@ -1799,29 +1649,113 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                         setSelectedExperiment(null);
                         audioManager.playClick();
                       }}
-                      className="px-2.5 py-1.5 border border-stone-950 bg-white text-[10px] font-mono hover:bg-stone-100 font-black shadow-[2px_2px_0px_rgba(0,0,0,1)] active:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+                      className="px-2.5 py-1.5 border border-stone-950 bg-white text-[10px] font-mono hover:bg-stone-100 font-black shadow-[2px_2px_0px_rgba(0,0,0,1)] active:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer"
                     >
                       [ CLOSE × ]
                     </button>
                   </div>
 
-                  {/* Content structure: Technical Diagrams (2-3 diagrams) */}
-                  <div className="z-10">
-                    <div className="flex items-center gap-1 text-[8.5px] font-mono text-stone-500 font-extrabold uppercase">
-                      <Compass size={11} className="text-[#D08465]" />
-                      <span>SCHEMATIC WIREFRAMES / 2-3 IMAGES TEST</span>
+                  {/* Content structure: Visual Showcase Gallery or Technical Diagrams */}
+                  {selectedExperiment.showcaseImages && selectedExperiment.showcaseImages.length > 0 ? (
+                    <div className="z-10 my-2">
+                      <div className="flex items-center justify-between text-[8.5px] font-mono text-stone-500 font-extrabold uppercase mb-2.5">
+                        <div className="flex items-center gap-1">
+                          <Compass size={11} className="text-[#D08465]" />
+                          <span>{selectText(language, '项目视觉展示素材 // 画面记录', 'VISUAL ARCHIVE // CAPTURE FRAMES')}</span>
+                        </div>
+                        <span className="text-stone-700 font-black">
+                          {String(activeExperimentImageIdx + 1).padStart(2, '0')} / {String(selectedExperiment.showcaseImages.length).padStart(2, '0')}
+                        </span>
+                      </div>
+
+                      {/* Featured 16:9 Viewer */}
+                      <div className="relative w-full aspect-video bg-black border-2 border-stone-900 overflow-hidden shadow-[3px_3px_0px_rgba(28,25,22,1)] group">
+                        <img
+                          src={selectedExperiment.showcaseImages[activeExperimentImageIdx]}
+                          alt={`${selectText(language, selectedExperiment.title, selectedExperiment.enTitle)} - ${activeExperimentImageIdx + 1}`}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-contain select-none"
+                        />
+
+                        {selectedExperiment.showcaseImages.length > 1 && (
+                          <>
+                            <button
+                              onClick={() => {
+                                const total = selectedExperiment.showcaseImages!.length;
+                                setActiveExperimentImageIdx((prev) => (prev - 1 + total) % total);
+                                audioManager.playClick();
+                              }}
+                              aria-label="Previous image"
+                              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/75 hover:bg-black text-white border border-white/30 flex items-center justify-center text-xs font-mono cursor-pointer transition-all opacity-80 group-hover:opacity-100"
+                            >
+                              ‹
+                            </button>
+                            <button
+                              onClick={() => {
+                                const total = selectedExperiment.showcaseImages!.length;
+                                setActiveExperimentImageIdx((prev) => (prev + 1) % total);
+                                audioManager.playClick();
+                              }}
+                              aria-label="Next image"
+                              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/75 hover:bg-black text-white border border-white/30 flex items-center justify-center text-xs font-mono cursor-pointer transition-all opacity-80 group-hover:opacity-100"
+                            >
+                              ›
+                            </button>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Thumbnail selector */}
+                      <div className={`grid gap-2.5 mt-3 mb-2 ${
+                        selectedExperiment.showcaseImages.length > 4 ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-4'
+                      }`}>
+                        {selectedExperiment.showcaseImages.map((imgSrc, imgIdx) => {
+                          const isSelected = imgIdx === activeExperimentImageIdx;
+                          return (
+                            <button
+                              key={imgSrc}
+                              onClick={() => {
+                                setActiveExperimentImageIdx(imgIdx);
+                                audioManager.playClick();
+                              }}
+                              className={`relative aspect-video bg-black border-2 overflow-hidden cursor-pointer transition-all ${
+                                isSelected
+                                  ? 'border-[#D08465] ring-2 ring-[#D08465]/40 shadow-[2px_2px_0px_rgba(208,132,101,1)]'
+                                  : 'border-stone-400 opacity-70 hover:opacity-100 hover:border-stone-800'
+                              }`}
+                            >
+                              <img
+                                src={imgSrc}
+                                alt={`${selectText(language, selectedExperiment.title, selectedExperiment.enTitle)} ${imgIdx + 1}`}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover"
+                              />
+                              <span className="absolute bottom-1 right-1 px-1 bg-black/80 text-[8px] font-mono text-white font-bold">
+                                0{imgIdx + 1}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                    
-                    {renderDetailDiagrams(selectedExperiment.coverAnimType)}
-                  </div>
+                  ) : (
+                    <div className="z-10">
+                      <div className="flex items-center gap-1 text-[8.5px] font-mono text-stone-500 font-extrabold uppercase">
+                        <Compass size={11} className="text-[#D08465]" />
+                        <span>{selectText(language, '技术结构图解', 'SCHEMATIC WIREFRAMES')}</span>
+                      </div>
+                      
+                      {renderDetailDiagrams(selectedExperiment.coverAnimType)}
+                    </div>
+                  )}
 
                   {/* Description (max 50 words) */}
                   <div className="mt-2 border-l-4 border-[#D08465] bg-white border-2 border-stone-900 p-3 shadow-[3px_3px_0px_rgba(28,25,22,1)] z-10 transition-all select-text">
                     <span className="font-mono text-[7px] text-stone-400 font-black block uppercase tracking-widest mb-1 select-none">
-                      50-WORD SYSTEM INSIGHT // 说明
+                      SYSTEM INSIGHT // {selectText(language, '说明', 'NOTES')}
                     </span>
                     <p className="text-[11px] md:text-[12px] text-stone-700 leading-relaxed font-bold">
-                      {isEnglish ? selectedExperiment.enDescription : selectedExperiment.description}
+                      {selectText(language, selectedExperiment.description, selectedExperiment.enDescription)}
                     </p>
                   </div>
 
@@ -1896,20 +1830,20 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                 ✦
               </motion.span>
               <span className="font-wenkai md:font-mono font-black text-xs sm:text-sm tracking-widest text-teal-50 group-hover:text-white">
-                {isEnglish ? 'ENTER WUHUANXING WORLD' : '进入物换星世界'}
+                {selectText(language, '进入物换星世界', 'ENTER WUHUANXING WORLD')}
               </span>
             </div>
 
             <div className="flex items-center gap-1.5 text-teal-300 group-hover:text-teal-200 z-10 font-mono text-xs sm:text-sm">
               <span className="text-[10px] tracking-wider opacity-80 uppercase hidden sm:inline font-bold">
-                {isEnglish ? 'ENTER' : '开始'}
+                {selectText(language, '开始', 'ENTER')}
               </span>
               <span className="group-hover:translate-x-1 transition-transform font-bold">➔</span>
             </div>
           </motion.button>
           
           <span className="text-[8.5px] font-mono text-stone-400 font-bold tracking-widest mt-1.5 text-center drop-shadow-sm select-none">
-            {isEnglish ? '★ INTERACTIVE NARRATIVE ENTRY' : '★ 点击开启物换星网页交互世界'}
+            {selectText(language, '★ 点击开启物换星网页交互世界', '★ INTERACTIVE NARRATIVE ENTRY')}
           </span>
         </motion.div>
       )}
@@ -1920,47 +1854,49 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
     {/* ==================================================================== */}
     <AnimatePresence>
       {isDialogueCompleted && !activeProject && !isSlideshowOpen && (
-        <motion.div 
+        <motion.div
+          key="fruit-guide-card"
           initial={{ opacity: 0, y: 20, x: '-50%' }}
-          animate={{ 
-            opacity: [0.45, 1, 0.45], 
-            x: '-50%',
-            y: 0
-          }}
+          animate={{ opacity: 1, y: 0, x: '-50%' }}
           exit={{ opacity: 0, y: 15, x: '-50%' }}
-          transition={{ 
-            opacity: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' },
-            exit: { duration: 0.25 }
-          }}
-          style={{ borderRadius: '2px' }}
-          className="fixed bottom-6 sm:bottom-8 left-1/2 z-40 w-[94%] max-w-2xl pointer-events-auto select-none bg-white/90 hover:bg-white backdrop-blur-md px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-5 shadow-[0_8px_30px_rgba(0,0,0,0.09)] transition-colors"
+          transition={{ duration: 0.25, ease: 'easeOut' }}
+          className="fixed bottom-6 sm:bottom-8 left-1/2 z-40 w-[94%] max-w-2xl pointer-events-auto select-none"
           id="card_floating_fruit_guide"
         >
-          <div className="flex items-center gap-2.5 flex-1 min-w-0">
-            <span className="text-stone-400 font-mono text-xs select-none shrink-0 font-black">
-              ✦
-            </span>
-            <p className="font-wenkai md:font-serif text-xs sm:text-[13px] text-stone-800 font-medium leading-relaxed text-left line-clamp-2 sm:line-clamp-none tracking-wide">
-              {isEnglish 
-                ? "“Shift of the Constellations” is an interactive portfolio and an experimental demo for the visual novel."
-                : "《物换星》是一部作者的交互作品集网页，同时也是视觉小说《物换星》的实验性demo。"}
-            </p>
-          </div>
-          
-          <button
-            onClick={() => {
-              audioManager.playUI1();
-              if (onEnterWorld) onEnterWorld();
-            }}
+          <motion.div
+            animate={{ opacity: [0.65, 1, 0.65] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
             style={{ borderRadius: '2px' }}
-            className="shrink-0 px-3.5 py-2.5 sm:px-4 sm:py-2.5 bg-stone-900 hover:bg-stone-800 text-white font-mono text-xs font-bold tracking-wider transition-all duration-150 cursor-pointer shadow-none hover:scale-[1.02] active:scale-[0.98] flex items-center gap-1.5"
-            id="btn_enter_wuxingxing_guide_card"
+            className="bg-white/90 hover:bg-white backdrop-blur-md px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-5 shadow-[0_8px_30px_rgba(0,0,0,0.09)] transition-colors"
           >
-            <span className="font-wenkai md:font-mono font-bold whitespace-nowrap">
-              {isEnglish ? 'ENTER WUHUANXING' : '进入物换星'}
-            </span>
-            <span className="font-mono text-xs">➔</span>
-          </button>
+            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+              <span className="text-stone-400 font-mono text-xs select-none shrink-0 font-black">
+                ✦
+              </span>
+              <p className="font-wenkai md:font-serif text-xs sm:text-[13px] text-stone-800 font-medium leading-relaxed text-left line-clamp-2 sm:line-clamp-none tracking-wide">
+                {selectText(
+                  language,
+                  '《物换星》是一部作者的交互作品集网页，同时也是视觉小说《物换星》的实验性demo。',
+                  '“Wuhuanxing” is an interactive portfolio website and an experimental demo for the visual novel of the same name.'
+                )}
+              </p>
+            </div>
+            
+            <button
+              onClick={() => {
+                audioManager.playUI1();
+                if (onEnterWorld) onEnterWorld();
+              }}
+              style={{ borderRadius: '2px' }}
+              className="shrink-0 px-3.5 py-2.5 sm:px-4 sm:py-2.5 bg-stone-900 hover:bg-stone-800 text-white font-mono text-xs font-bold tracking-wider transition-all duration-150 cursor-pointer shadow-none hover:scale-[1.02] active:scale-[0.98] flex items-center gap-1.5"
+              id="btn_enter_wuxingxing_guide_card"
+            >
+              <span className="font-wenkai md:font-mono font-bold whitespace-nowrap">
+                {selectText(language, '进入物换星', 'ENTER WUHUANXING')}
+              </span>
+              <span className="font-mono text-xs">➔</span>
+            </button>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -1975,24 +1911,28 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-40 bg-black flex flex-col justify-between select-none overflow-hidden pt-16 md:pt-20"
+          className="fixed inset-0 z-[70] bg-black flex flex-col justify-between select-none overflow-hidden"
           id="static_portfolio_viewer_modal"
         >
-          {/* Top-Left: Return to Project Detail Button (Below Menu Bar, unified project details style) */}
-          <button
-            onClick={handleCloseSlideshow}
-            className="fixed top-16 left-4 md:top-20 md:left-6 z-50 flex items-center md:gap-2 gap-1 text-[11px] font-mono font-black text-stone-950 bg-white hover:bg-stone-50 border border-stone-900 px-3 py-1.5 shadow-[2px_2px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all text-left cursor-pointer"
-          >
-            <ArrowLeft size={12} />
-            <span>{isEnglish ? 'BACK TO PROJECT' : '← 返回项目详情'}</span>
-          </button>
+          {/* Top Bar for Static Slideshow Viewer (Dedicated top-level bar at z-[80]) */}
+          <div className="w-full flex items-center justify-between px-4 md:px-6 py-3 bg-stone-950/95 border-b border-stone-800/80 z-[80] backdrop-blur-md shrink-0">
+            {/* Top-Left: Return to Project Detail Button */}
+            <button
+              onClick={(e) => handleCloseSlideshow(e)}
+              onMouseDown={(e) => e.stopPropagation()}
+              className="flex items-center md:gap-2 gap-1.5 text-[11px] font-mono font-black text-stone-950 bg-white hover:bg-stone-100 active:bg-stone-200 border border-stone-900 px-3.5 py-1.5 shadow-[2px_2px_0px_rgba(255,255,255,0.25)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all text-left cursor-pointer select-none"
+            >
+              <ArrowLeft size={13} />
+              <span>{selectText(language, '← 返回项目详情', 'BACK TO PROJECT')}</span>
+            </button>
 
-          {/* Top-Right: Project Title Info Indicator */}
-          <div className="fixed top-16 right-4 md:top-20 md:right-6 z-50 hidden sm:flex items-center gap-2 font-mono text-[9.5px] text-stone-300 bg-stone-900/85 border border-stone-700/80 px-2.5 py-1.5 backdrop-blur-sm shadow-md">
-            <span className="w-1.5 h-1.5 bg-amber-400 rotate-45" />
-            <span className="font-bold tracking-wider">{activeProject.title}</span>
-            <span className="text-stone-500">|</span>
-            <span className="text-stone-400">{isEnglish ? 'PORTFOLIO ARCHIVE' : '静态项目档案'}</span>
+            {/* Top-Right: Project Title Info Indicator */}
+            <div className="flex items-center gap-2 font-mono text-[9.5px] text-stone-300 bg-stone-900/90 border border-stone-700/80 px-3 py-1.5 backdrop-blur-sm shadow-md">
+              <span className="w-1.5 h-1.5 bg-amber-400 rotate-45" />
+              <span className="font-bold tracking-wider">{selectText(language, activeProject.title, activeProject.enTitle || activeProject.title)}</span>
+              <span className="text-stone-500">|</span>
+              <span className="text-stone-400">{selectText(language, '静态项目档案', 'PORTFOLIO ARCHIVE')}</span>
+            </div>
           </div>
 
           {/* Main Content Area */}
@@ -2002,7 +1942,7 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
 
             if (totalSlides > 0) {
               return (
-                <div className="relative flex-1 w-full h-full min-h-0 flex items-center justify-center overflow-hidden p-0 pt-2 md:pt-4 pb-1">
+                <div className="relative flex-1 w-full h-full min-h-0 flex items-center justify-center overflow-hidden p-0 pb-1">
                   {/* Left Triangular Navigation Button */}
                   <button
                     onClick={() => {
@@ -2058,21 +1998,21 @@ export const ScenePortfolio: React.FC<ScenePortfolioProps> = ({ isEnglish, onEnt
                   <div className="flex items-center gap-2 mb-6">
                     <span className="w-2 h-2 bg-amber-400/80 rotate-45" />
                     <span className="font-mono text-xs text-stone-400 tracking-[0.3em] uppercase">
-                      {isEnglish ? 'PORTFOLIO ARCHIVE' : '静态项目档案'}
+                      {selectText(language, '静态项目档案', 'PORTFOLIO ARCHIVE')}
                     </span>
                     <span className="w-2 h-2 bg-amber-400/80 rotate-45" />
                   </div>
 
                   <h2 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif font-black tracking-[0.35em] text-white drop-shadow-[0_4px_30px_rgba(255,255,255,0.2)] pl-[0.35em]">
-                    {isEnglish ? 'COMING SOON' : '敬请期待'}
+                    {selectText(language, '敬请期待', 'COMING SOON')}
                   </h2>
 
                   <p className="font-mono text-xs md:text-sm text-stone-400 tracking-[0.35em] uppercase mt-6 font-bold">
-                    {isEnglish ? 'DOCUMENTATION ARCHIVE IN PROGRESS' : '作品集静态图鉴正在整理筑造中'}
+                    {selectText(language, '作品集静态图鉴正在整理筑造中', 'DOCUMENTATION ARCHIVE IN PROGRESS')}
                   </p>
 
                   <div className="mt-8 px-4 py-2 border border-dashed border-stone-700 bg-stone-900/60 font-mono text-[11px] text-stone-500 tracking-wider">
-                    {activeProject.title} // {activeProject.year}
+                    {selectText(language, activeProject.title, activeProject.enTitle || activeProject.title)} // {activeProject.year}
                   </div>
                 </div>
               </div>

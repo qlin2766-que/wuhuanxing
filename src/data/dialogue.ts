@@ -8,6 +8,7 @@ export interface DialogueLine {
   id: string;
   speaker: string;
   enSpeaker?: string;
+  isGirl?: boolean;
   text: string;
   enText: string;
   action?: string;
@@ -84,9 +85,17 @@ export const DIALOGUE_SCRIPT: Record<string, DialogueLine[]> = {
       enText: 'To gain something, you must give something up.'
     },
     {
+      id: 'q6_5',
+      speaker: '我',
+      enSpeaker: 'Me',
+      text: '而在地球上，有一个女孩，曾在某个睡不着的夜晚，向物换星许过愿。',
+      enText: 'And down on Earth, there was a girl who once,\non a sleepless night, made a wish to Wuhuanxing.'
+    },
+    {
       id: 'q7',
-      speaker: '女孩',
-      enSpeaker: 'The girl',
+      speaker: '？？',
+      enSpeaker: '??',
+      isGirl: true,
       text: '……你终于来了。',
       enText: '...You are finally here.'
     },
@@ -94,22 +103,25 @@ export const DIALOGUE_SCRIPT: Record<string, DialogueLine[]> = {
   scale_girl: [
     {
       id: 's1',
-      speaker: '女孩',
-      enSpeaker: 'The girl',
+      speaker: '？？',
+      enSpeaker: '??',
+      isGirl: true,
       text: '没错，那个住在天平上的女孩就是我。',
       enText: 'Yes, that girl who lives on the scales is me.'
     },
     {
       id: 's2',
-      speaker: '女孩',
-      enSpeaker: 'The girl',
+      speaker: '？？',
+      enSpeaker: '??',
+      isGirl: true,
       text: '等一下。',
       enText: 'Wait a moment.'
     },
     {
       id: 's3',
-      speaker: '女孩',
-      enSpeaker: 'The girl',
+      speaker: '？？',
+      enSpeaker: '??',
+      isGirl: true,
       text: '我还不能离开。',
       enText: 'I cannot leave yet.',
       choices: [
@@ -122,17 +134,35 @@ export const DIALOGUE_SCRIPT: Record<string, DialogueLine[]> = {
     },
     {
       id: 's4',
-      speaker: '女孩',
-      enSpeaker: 'The girl',
+      speaker: '？？',
+      enSpeaker: '??',
+      isGirl: true,
       text: '因为天平还没有平衡。',
       enText: 'Because the scale is not yet balanced.'
     },
     {
       id: 's5',
-      speaker: '女孩',
-      enSpeaker: 'The girl',
+      speaker: '？？',
+      enSpeaker: '??',
+      isGirl: true,
       text: '这是物换星的规则。只有达到正确的重量，愿望才会实现。',
       enText: 'This is the rule of Wuhuanxing.\nOnly when the correct weight is reached will the wish come true.'
+    },
+    {
+      id: 's6',
+      speaker: '？？',
+      enSpeaker: '??',
+      isGirl: true,
+      text: '只要一直维持平衡，物换星总有一天会实现我的愿望。',
+      enText: 'As long as I keep it balanced,\nWuhuanxing will grant my wish one day.'
+    },
+    {
+      id: 's7',
+      speaker: '？？',
+      enSpeaker: '??',
+      isGirl: true,
+      text: '所以每天晚上，我都要重新称量这些东西。只有平衡了，才能安心睡觉。',
+      enText: 'So every night, I have to weigh all of these again.\nOnly when it balances can I sleep in peace.'
     }
   ],
   wisdom_tooth: [],

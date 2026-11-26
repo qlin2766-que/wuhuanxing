@@ -1,14 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
+import { AppLanguage } from '../types';
 import { audioManager } from '../utils/audio';
 import { assets } from '../utils/assets';
+import { selectText } from '../utils/i18n';
 
 interface SceneMenuProps {
   onStart: () => void;
-  isEnglish: boolean;
+  language: AppLanguage;
 }
 
-export const SceneMenu: React.FC<SceneMenuProps> = ({ onStart, isEnglish }) => {
+export const SceneMenu: React.FC<SceneMenuProps> = ({ onStart, language }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mouseRef = useRef({ x: -1000, y: -1000 });
   const [isStartHovered, setIsStartHovered] = useState(false);
@@ -326,20 +328,22 @@ export const SceneMenu: React.FC<SceneMenuProps> = ({ onStart, isEnglish }) => {
             />
           ) : (
             <h1 className="text-4xl md:text-5xl font-serif text-stone-900 tracking-[0.3em] font-light animate-fade-in py-1 subtle-chromatic-aberration" style={{ color: '#e1e1e1' }}>
-              物换星
+              {selectText(language, '物换星', '物换星')}
             </h1>
           )}
           <p className="text-[16px] font-mono text-stone-400 tracking-[0.2em] uppercase font-bold subtle-chromatic-aberration" style={{ color: '#cff1f6' }}>
-            用时间去交换的旅程
+            {selectText(language, '用时间去交换的旅程', 'A Journey Exchanged with Time')}
           </p>
         </div>
 
         {/* Subtitle / Description of visual novel portfolio */}
         <div className="max-w-md bg-transparent p-1">
           <p className="text-xs md:text-sm text-stone-650 leading-relaxed font-serif" style={{ color: '#e8f2ff' }}>
-            {isEnglish 
-              ? 'An interactive portfolio website for authors, and also an experimental demo for the visual novel game "Wu Huan Star".'
-              : '一部作者的交互作品集网页，同时也是视觉小说游戏《物换星》的实验性 Demo。'}
+            {selectText(
+              language,
+              '一部作者的交互作品集网页，同时也是视觉小说游戏《物换星》的实验性 Demo。',
+              'An interactive portfolio website for the author, and also an experimental demo for the visual novel game "Wuhuanxing".'
+            )}
           </p>
         </div>
 
@@ -376,7 +380,7 @@ export const SceneMenu: React.FC<SceneMenuProps> = ({ onStart, isEnglish }) => {
               <span 
                 className="text-white font-serif text-xs md:text-sm tracking-[0.25em] font-bold select-none pl-[0.25em] leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] whitespace-nowrap"
               >
-                {isEnglish ? 'ENTER' : '启 程'}
+                {selectText(language, '启 程', 'ENTER')}
               </span>
             </motion.div>
 
@@ -415,7 +419,7 @@ export const SceneMenu: React.FC<SceneMenuProps> = ({ onStart, isEnglish }) => {
 
         {/* Sound Note Tip with curved bracket text */}
         <p className="text-[9px] font-mono text-stone-400 uppercase tracking-widest" style={{ color: '#000000' }}>
-          ~ {isEnglish ? 'Optimal experience with audio activated' : '建议开启声效，以获得沉静的探索体验'} ~
+          ~ {selectText(language, '建议开启声效，以获得沉静的探索体验', 'Optimal experience with audio activated')} ~
         </p>
       </div>
 
@@ -427,7 +431,7 @@ export const SceneMenu: React.FC<SceneMenuProps> = ({ onStart, isEnglish }) => {
       </div>
       <div className="absolute bottom-8 right-12 hidden md:block z-[30]">
         <span className="font-mono text-[11px] text-stone-400 tracking-wider uppercase font-bold subtle-chromatic-aberration" style={{ color: '#ffffff' }}>
-          {isEnglish ? 'QLin Personal Portfolio' : 'QLin Personal Portfolio'}
+          QLin Personal Portfolio
         </span>
       </div>
     </div>

@@ -1,28 +1,37 @@
 import React from 'react';
 import { Volume2, VolumeX, Globe } from 'lucide-react';
-import { SceneId } from '../types';
+import { AppLanguage, SceneId } from '../types';
 import { audioManager } from '../utils/audio';
+import { selectText } from '../utils/i18n';
 
 interface LanguageHeaderProps {
-  isEnglish: boolean;
-  setIsEnglish: (val: boolean) => void;
+  language: AppLanguage;
+  setLanguage: (val: AppLanguage) => void;
   isMuted: boolean;
   setIsMuted: (val: boolean) => void;
   currentScene: SceneId;
   setCurrentScene: (scene: SceneId) => void;
   sceneOrder: SceneId[];
   sceneNames: Record<SceneId, { cn: string; en: string }>;
+  isDarkOverride?: boolean;
 }
 
+const LANGUAGE_OPTIONS: Array<{ value: AppLanguage; shortLabel: string; title: string }> = [
+  { value: 'zh-CN', shortLabel: '简', title: '简体中文' },
+  { value: 'zh-TW', shortLabel: '繁', title: '繁體中文' },
+  { value: 'en', shortLabel: 'EN', title: 'English' }
+];
+
 export const LanguageHeader: React.FC<LanguageHeaderProps> = ({
-  isEnglish,
-  setIsEnglish,
+  language,
+  setLanguage,
   isMuted,
   setIsMuted,
   currentScene,
   setCurrentScene,
   sceneOrder,
-  sceneNames
+  sceneNames,
+  isDarkOverride = false
 }) => {
   const [isMenuHovered, setIsMenuHovered] = React.useState(false);
   const [hoveredScene, setHoveredScene] = React.useState<string | null>(null);
@@ -35,8 +44,9 @@ export const LanguageHeader: React.FC<LanguageHeaderProps> = ({
     }
   };
 
-  const handleGlobeClick = () => {
-    setIsEnglish(!isEnglish);
+  const handleLanguageSelect = (nextLang: AppLanguage) => {
+    if (nextLang === language) return;
+    setLanguage(nextLang);
     audioManager.playWaterDrop();
   };
 
@@ -45,7 +55,7 @@ export const LanguageHeader: React.FC<LanguageHeaderProps> = ({
     audioManager.playUI2();
   };
 
-  const isDarkScene = currentScene === 'wisdom_tooth' || currentScene === 'scale_girl';
+  const isDarkScene = currentScene === 'wisdom_tooth' || currentScene === 'scale_girl' || isDarkOverride;
 
   return (
     <header 
@@ -59,17 +69,17 @@ export const LanguageHeader: React.FC<LanguageHeaderProps> = ({
     >
       {/* Brand Title with Menu Return Button */}
       <div 
-        className="flex items-center space-x-3 cursor-pointer group"
+        className="flex items-center space-x-3 cursor-pointer group h-10 select-none relative z-10"
         onClick={() => handleSceneJump('menu')}
         onMouseEnter={() => setIsMenuHovered(true)}
         onMouseLeave={() => setIsMenuHovered(false)}
-        title={isEnglish ? "Return to Menu" : "返回主菜单"}
+        title={selectText(language, "返回主菜单", "Return to Menu")}
       >
-        <div className="w-20 h-20 md:w-24 md:h-24 relative flex items-center justify-center transition-transform duration-200 group-hover:scale-105 shrink-0 -mb-8 md:-mb-10 translate-y-1 -ml-5 md:-ml-8">
+        <div className="w-20 h-20 md:w-24 md:h-24 relative flex items-center justify-center transition-transform duration-200 group-hover:scale-105 shrink-0 -mb-8 md:-mb-10 translate-y-1 -ml-5 md:-ml-8 pointer-events-none">
           <img 
             src={isMenuHovered ? "/src/assets/UI/menu-hover.png" : "/src/assets/UI/menu.png"} 
             alt="Menu" 
-            className="w-full h-full object-contain select-none filter drop-shadow-md"
+            className="w-full h-full object-contain select-none filter drop-shadow-md pointer-events-auto"
             referrerPolicy="no-referrer"
           />
         </div>
@@ -78,7 +88,7 @@ export const LanguageHeader: React.FC<LanguageHeaderProps> = ({
             WUHUANXING
           </span>
           <span className={`text-[9px] font-mono tracking-wider uppercase hidden sm:block mt-1 ${isDarkScene ? 'text-stone-400' : 'text-stone-500'}`}>
-            / 个人作品集网站
+            {selectText(language, '/ 个人作品集网站', '/ PERSONAL PORTFOLIO')}
           </span>
         </div>
       </div>
@@ -89,6 +99,7 @@ export const LanguageHeader: React.FC<LanguageHeaderProps> = ({
           const isActive = currentScene === sceneId;
           const isHovered = hoveredScene === sceneId;
           const name = sceneNames[sceneId];
+          const localizedName = selectText(language, name.cn, name.en);
 
           const frameImg = isHovered 
             ? "/src/assets/UI/menubar-hover.png" 
@@ -108,7 +119,7 @@ export const LanguageHeader: React.FC<LanguageHeaderProps> = ({
                     ? (isDarkScene ? '#ffffff' : '#1c1916') 
                     : (isDarkScene ? 'rgba(255, 255, 255, 0.65)' : 'rgba(28, 25, 22, 0.55)')),
               }}
-              title={isEnglish ? name.en : name.cn}
+              title={localizedName}
             >
               {frameImg && (
                 <img 
@@ -119,7 +130,7 @@ export const LanguageHeader: React.FC<LanguageHeaderProps> = ({
                 />
               )}
               <span className="relative z-10 px-1 whitespace-nowrap drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)]">
-                {isEnglish ? name.en : name.cn}
+                {localizedName}
               </span>
             </button>
           );
@@ -128,20 +139,42 @@ export const LanguageHeader: React.FC<LanguageHeaderProps> = ({
 
       {/* Utility Actions in Ink Style */}
       <div className="flex items-center space-x-2">
-        {/* Language switcher */}
-        <button
-          onClick={handleGlobeClick}
-          className="px-2.5 py-1 rounded transition-all font-mono text-[9px] font-bold flex items-center space-x-1.5 cursor-pointer border"
+        {/* Language switcher (Simplified Chinese / Traditional Chinese / English) */}
+        <div
+          role="group"
+          aria-label={selectText(language, "语言切换", "Language switcher")}
+          className="px-1.5 py-0.5 rounded transition-all font-mono text-[9px] font-bold flex items-center space-x-1 border"
           style={{
             backgroundColor: isDarkScene ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.65)',
             borderColor: isDarkScene ? 'rgba(255, 255, 255, 0.2)' : 'rgba(28, 25, 22, 0.12)',
             color: isDarkScene ? '#f5f5f4' : '#1c1916'
           }}
-          title={isEnglish ? "Switch to Chinese" : "切换为英文"}
         >
-          <Globe size={11} className={isDarkScene ? "text-stone-300" : "text-stone-600"} />
-          <span>{isEnglish ? "EN" : "CN"}</span>
-        </button>
+          <Globe size={11} className={`mr-0.5 shrink-0 ${isDarkScene ? "text-stone-300" : "text-stone-600"}`} />
+          {LANGUAGE_OPTIONS.map((option) => {
+            const isSelected = language === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => handleLanguageSelect(option.value)}
+                title={option.title}
+                aria-pressed={isSelected}
+                className={`px-1.5 py-0.5 rounded-[2px] transition-all cursor-pointer leading-none ${
+                  isSelected
+                    ? isDarkScene
+                      ? 'bg-white text-stone-900 shadow-xs'
+                      : 'bg-stone-900 text-white shadow-xs'
+                    : isDarkScene
+                      ? 'text-stone-300 hover:text-white hover:bg-white/10'
+                      : 'text-stone-600 hover:text-stone-900 hover:bg-stone-900/5'
+                }`}
+              >
+                {option.shortLabel}
+              </button>
+            );
+          })}
+        </div>
 
         {/* Mute switcher */}
         <button
@@ -152,7 +185,11 @@ export const LanguageHeader: React.FC<LanguageHeaderProps> = ({
             borderColor: isDarkScene ? 'rgba(255, 255, 255, 0.2)' : 'rgba(28, 25, 22, 0.12)',
             color: isDarkScene ? '#f5f5f4' : '#1c1916'
           }}
-          title={isMuted ? "Unmute Ambient sound" : "Mute Sound"}
+          title={
+            isMuted
+              ? selectText(language, "取消静音", "Unmute Ambient sound")
+              : selectText(language, "静音", "Mute Sound")
+          }
         >
           {isMuted ? <VolumeX size={12} /> : <Volume2 size={12} />}
         </button>

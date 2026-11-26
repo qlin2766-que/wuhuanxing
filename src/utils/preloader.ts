@@ -29,6 +29,9 @@ export const CORE_IMAGE_ASSETS = [
   '/src/assets/images/girl1.png',
   '/src/assets/images/girl2.png',
   '/src/assets/images/girl3.png',
+  '/src/assets/images/girl创作立绘.png',
+  '/src/assets/images/girl学生立绘.png',
+  '/src/assets/images/girl职业立绘.png',
   '/src/assets/images/创作者-后.png',
   '/src/assets/images/从业者-后.png',
   '/src/assets/images/秤前星.png',
@@ -64,14 +67,89 @@ export const CORE_IMAGE_ASSETS = [
   '/src/assets/UI/menu-hover.png',
   '/src/assets/UI/menubar-chosen.png',
   '/src/assets/UI/menubar-hover.png',
+  '/src/assets/UI/苹果icon无定之流-未读.png',
+  '/src/assets/UI/苹果icon无定之流-已读.png',
+  '/src/assets/UI/苹果icon泛灵-未读.png',
+  '/src/assets/UI/苹果icon泛灵-已读.png',
+  '/src/assets/UI/苹果icon物换星-未读.png',
+  '/src/assets/UI/苹果icon物换星-已读.png',
+  '/src/assets/UI/苹果icon猫布奇-未读.png',
+  '/src/assets/UI/苹果icon猫布奇-已读.png',
+  '/src/assets/UI/苹果icon探索档案-未读.png',
+  '/src/assets/UI/苹果icon探索档案-已读.png',
+  '/src/assets/images/天平底图.png',
+  '/src/assets/video/initial.webp',
+  '/src/assets/video/student.webp',
+  '/src/assets/video/worker.webp',
+  '/src/assets/video/creator.webp',
   '/src/assets/作品集/无定之流/无定之流封面1.jpg',
   '/src/assets/作品集/无定之流/无定之流2.jpg',
   '/src/assets/作品集/泛灵/泛灵海报.png',
   '/src/assets/作品集/物换星/物换星海报.png',
-  '/src/assets/作品集/非理性边缘/非理性边缘海报.png'
+  '/src/assets/作品集/猫布奇/猫布奇-01.png',
+  '/src/assets/作品集/非理性边缘/非理性边缘海报.png',
+  '/assets/aistudio/1_18734daa.jpg',
+  '/assets/aistudio/2_eb72faf1.jpg',
+  '/assets/aistudio/3_1a7a5177.jpg',
+  '/assets/aistudio/7_4128bbcb.jpg',
+  '/assets/aistudio/image_7d5c4493.png',
+  '/assets/aistudio/image_0fe21030.png',
+  '/assets/aistudio/image_d15f6338.png',
+  '/assets/aistudio/image_24e88015.png',
+  '/assets/aistudio/image_0618c1a9.png',
+  '/assets/aistudio/image_dca8aae2.png',
+  '/assets/aistudio/image_90287f03.png',
+  '/assets/aistudio/image_641026b0.png',
+  '/assets/aistudio/image_9c9bdeac.png',
+  '/assets/aistudio/image_7e33c6a1.png'
+];
+
+// Heavy static portfolio slideshow images (~197MB total) silently warmed in the background after initial load
+export const BACKGROUND_PORTFOLIO_IMAGE_ASSETS = [
+  '/src/assets/作品集/无定之流/无定之流-01.png',
+  '/src/assets/作品集/无定之流/无定之流-02.png',
+  '/src/assets/作品集/无定之流/无定之流-03.png',
+  '/src/assets/作品集/无定之流/无定之流-04.png',
+  '/src/assets/作品集/无定之流/无定之流-05.png',
+  '/src/assets/作品集/无定之流/无定之流-06.png',
+  '/src/assets/作品集/无定之流/无定之流-07.png',
+  '/src/assets/作品集/无定之流/无定之流-08.png',
+  '/src/assets/作品集/无定之流/无定之流-09.png',
+  '/src/assets/作品集/无定之流/无定之流-10.png',
+  '/src/assets/作品集/泛灵/泛灵-00.png',
+  '/src/assets/作品集/泛灵/泛灵-01.png',
+  '/src/assets/作品集/泛灵/泛灵-02.png',
+  '/src/assets/作品集/泛灵/泛灵-03.png',
+  '/src/assets/作品集/泛灵/泛灵-04.png',
+  '/src/assets/作品集/泛灵/泛灵-05.png',
+  '/src/assets/作品集/泛灵/泛灵-06.png',
+  '/src/assets/作品集/泛灵/泛灵-07.png',
+  '/src/assets/作品集/泛灵/泛灵-08.png',
+  '/src/assets/作品集/泛灵/泛灵-09.png',
+  '/src/assets/作品集/物换星/物换星-00.png',
+  '/src/assets/作品集/物换星/物换星-01.png',
+  '/src/assets/作品集/物换星/物换星-02.png',
+  '/src/assets/作品集/物换星/物换星-04.png',
+  '/src/assets/作品集/物换星/物换星-05.png',
+  '/src/assets/作品集/物换星/物换星-06.png',
+  '/src/assets/作品集/物换星/物换星-07.png',
+  '/src/assets/作品集/物换星/物换星-08.png',
+  '/src/assets/作品集/物换星/物换星-09.png',
+  '/src/assets/作品集/物换星/物换星-10.png',
+  '/src/assets/作品集/猫布奇/猫布奇-02.png',
+  '/src/assets/作品集/猫布奇/猫布奇-03.png',
+  '/src/assets/作品集/猫布奇/猫布奇-04.png',
+  '/src/assets/作品集/猫布奇/猫布奇-05.png',
+  '/src/assets/作品集/猫布奇/猫布奇-06.png',
+  '/src/assets/作品集/猫布奇/猫布奇-07.png',
+  '/src/assets/作品集/猫布奇/猫布奇-08.png',
+  '/src/assets/作品集/猫布奇/猫布奇-09.png',
+  '/src/assets/作品集/猫布奇/猫布奇-10.png',
+  '/src/assets/作品集/猫布奇/猫布奇-11.png'
 ];
 
 export const CORE_VIDEO_ASSETS = [
+  '/src/assets/video/back.webm',
   '/src/assets/video/2.webm',
   '/src/assets/video/1.webm',
   '/src/assets/video/5.webm',
@@ -225,6 +303,20 @@ class AssetCache {
     });
 
     await Promise.all([...imagePromises, ...audioPromises, ...videoPromises]);
+    void this.preloadBackgroundSlides();
+  }
+
+  private backgroundStarted = false;
+
+  public async preloadBackgroundSlides(): Promise<void> {
+    if (this.backgroundStarted) return;
+    this.backgroundStarted = true;
+    const slides = Array.from(new Set(BACKGROUND_PORTFOLIO_IMAGE_ASSETS));
+    // Load sequentially in small batches of 3 so we don't saturate bandwidth during active scenes
+    for (let i = 0; i < slides.length; i += 3) {
+      const batch = slides.slice(i, i + 3);
+      await Promise.all(batch.map((url) => this.preloadImage(url)));
+    }
   }
 }
 

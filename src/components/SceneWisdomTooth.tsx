@@ -1,12 +1,16 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'motion/react';
+import { AppLanguage } from '../types';
 import { audioManager } from '../utils/audio';
+import { selectText } from '../utils/i18n';
 import { GuidePoint } from './GuidePoint';
+import { GirlDialoguePortrait, GirlIdentity } from './GirlDialoguePortrait';
 
 interface SceneWisdomToothProps {
-  isEnglish: boolean;
+  language: AppLanguage;
   onComplete?: () => void;
   isDialogueCompleted?: boolean;
+  selectedIdentity?: GirlIdentity;
 }
 
 type WisdomStage = 
@@ -21,8 +25,9 @@ type WisdomStage =
   | 'fairy_loop';     // Stage 9: Fairy hovering loop + "你终于找到我啦。" (Step 8) -> Next scene
 
 export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({ 
-  isEnglish, 
-  onComplete 
+  language, 
+  onComplete,
+  selectedIdentity
 }) => {
   const [stage, setStage] = useState<WisdomStage>('toothache');
   const [step, setStep] = useState<number>(0);
@@ -56,37 +61,45 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
   const autoAdvanceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Dialogue lines configuration for each step
-  const dialogueScript: Record<number, { speaker: { cn: string; en: string }; text: { cn: string; en: string } }> = {
+  const dialogueScript: Record<number, { speaker: { cn: string; en: string }; isGirl?: boolean; text: { cn: string; en: string } }> = {
     0: {
-      speaker: { cn: '女孩', en: 'Girl' },
+      speaker: { cn: '？？', en: '??' },
+      isGirl: true,
       text: { cn: '嘶……又来了。', en: 'Ouch... Here it comes again.' }
     },
     1: {
-      speaker: { cn: '女孩', en: 'Girl' },
+      speaker: { cn: '？？', en: '??' },
+      isGirl: true,
       text: { cn: '最近这颗牙越来越奇怪。', en: 'This tooth has been feeling stranger and stranger lately.' }
     },
     2: {
-      speaker: { cn: '女孩', en: 'Girl' },
+      speaker: { cn: '？？', en: '??' },
+      isGirl: true,
       text: { cn: '智齿？可是……', en: 'A wisdom tooth? But...' }
     },
     3: {
-      speaker: { cn: '女孩', en: 'Girl' },
+      speaker: { cn: '？？', en: '??' },
+      isGirl: true,
       text: { cn: '我不是早就过了长智齿的年纪吗？', en: "Aren't I way past the age of growing wisdom teeth?" }
     },
     4: {
-      speaker: { cn: '女孩', en: 'Girl' },
+      speaker: { cn: '？？', en: '??' },
+      isGirl: true,
       text: { cn: '等一下。少了一点重量。', en: 'Wait. A bit of weight is missing.' }
     },
     5: {
-      speaker: { cn: '女孩', en: 'Girl' },
+      speaker: { cn: '？？', en: '??' },
+      isGirl: true,
       text: { cn: '如果不恢复平衡，愿望是不会实现的。', en: "No way. If balance isn't restored, the wish won't come true." }
     },
     6: {
-      speaker: { cn: '女孩', en: 'Girl' },
-      text: { cn: '到底掉在哪里了？', en: 'Where on earth did it fall?' }
+      speaker: { cn: '？？', en: '??' },
+      isGirl: true,
+      text: { cn: '那颗智齿到底掉在哪里了？', en: 'Where on earth did that wisdom tooth fall?' }
     },
     7: {
-      speaker: { cn: '女孩', en: 'Girl' },
+      speaker: { cn: '？？', en: '??' },
+      isGirl: true,
       text: { cn: '……这是什么？', en: '...What is this?' }
     },
     8: {
@@ -230,7 +243,7 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
       return;
     }
 
-    const fullText = isEnglish ? currentLine.text.en : currentLine.text.cn;
+    const fullText = selectText(language, currentLine.text.cn, currentLine.text.en);
     setTypedText('');
     let idx = 0;
     const interval = setInterval(() => {
@@ -246,7 +259,7 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
     }, 55);
 
     return () => clearInterval(interval);
-  }, [step, isEnglish]);
+  }, [step, language]);
 
   // Advance dialogue step handler
   const handleAdvanceDialogue = useCallback(() => {
@@ -298,7 +311,7 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
     const currentLine = dialogueScript[step];
     if (!currentLine) return;
 
-    const fullText = isEnglish ? currentLine.text.en : currentLine.text.cn;
+    const fullText = selectText(language, currentLine.text.cn, currentLine.text.en);
 
     if (typedText.length === fullText.length && fullText.length > 0) {
       const canAutoAdvance = 
@@ -320,7 +333,7 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
         clearTimeout(autoAdvanceTimerRef.current);
       }
     };
-  }, [typedText, step, stage, hasTappedTooth, hasToothachePlayedOnce, isEnglish, handleAdvanceDialogue]);
+  }, [typedText, step, stage, hasTappedTooth, hasToothachePlayedOnce, language, handleAdvanceDialogue]);
 
   // Handle clicking the interactive tooth in tooth_loop stage
   const handleToothClick = (e: React.MouseEvent) => {
@@ -331,8 +344,8 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
   };
 
   const currentLineConfig = dialogueScript[step];
-  const activeSpeaker = currentLineConfig ? (isEnglish ? currentLineConfig.speaker.en : currentLineConfig.speaker.cn) : '';
-  const fullTextLength = currentLineConfig ? (isEnglish ? currentLineConfig.text.en.length : currentLineConfig.text.cn.length) : 0;
+  const activeSpeaker = currentLineConfig ? selectText(language, currentLineConfig.speaker.cn, currentLineConfig.speaker.en) : '';
+  const fullTextLength = currentLineConfig ? selectText(language, currentLineConfig.text.cn, currentLineConfig.text.en).length : 0;
 
   // Dialogue box is ONLY shown during dialogue stages, NOT during pure transition animations
   const showDialogueBox = 
@@ -386,7 +399,7 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
                 }}
                 className="px-5 py-2 bg-black/50 hover:bg-white/15 active:scale-95 text-stone-200 border border-white/10 rounded-full font-sans text-xs font-black tracking-widest shadow-xl backdrop-blur-md transition-all duration-300 cursor-pointer"
               >
-                {isEnglish ? 'SKIP' : '跳过'}
+                {selectText(language, '跳过', 'SKIP')}
               </button>
             </div>
           )}
@@ -409,7 +422,7 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
               />
             </motion.div>
             <div className="absolute bottom-12 text-stone-400 font-mono text-xs tracking-widest animate-pulse">
-              ✦ {isEnglish ? 'TOOTH FALLING...' : '智齿脱落中...'} ✦
+              ✦ {selectText(language, '智齿脱落中...', 'TOOTH FALLING...')} ✦
             </div>
           </div>
         )}
@@ -478,7 +491,7 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
               </div>
 
               <div className="absolute top-10 text-stone-400 font-mono text-xs tracking-widest uppercase z-10">
-                ✦ {isEnglish ? 'UNBALANCED EQUILIBRIUM' : '天平失去平衡'} ✦
+                ✦ {selectText(language, '天平失去平衡', 'UNBALANCED EQUILIBRIUM')} ✦
               </div>
             </div>
           );
@@ -496,7 +509,7 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
               className="w-64 h-64 rounded-full bg-radial-gradient from-teal-200/20 via-teal-400/5 to-transparent filter blur-xl pointer-events-none"
             />
             <div className="absolute top-10 text-stone-400 font-mono text-xs tracking-widest uppercase animate-pulse">
-              ✦ {isEnglish ? 'SEARCHING IN DARKNESS...' : '在黑暗中寻找...'} ✦
+              ✦ {selectText(language, '在黑暗中寻找...', 'SEARCHING IN DARKNESS...')} ✦
             </div>
           </div>
         )}
@@ -519,7 +532,7 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
             {!hasTappedTooth && (
               <div className="absolute top-12 z-30 bg-white/20 backdrop-blur-sm border border-white/10 px-5 py-1.5 rounded-full text-stone-200/90 font-sans font-bold text-xs tracking-[0.2em] shadow-sm animate-pulse flex items-center space-x-2 pointer-events-none">
                 <GuidePoint isSelected={isToothHovered} sizeClassName="w-5 h-5" />
-                <span>{isEnglish ? 'TAP THE WISDOM TOOTH' : '点击智齿'}</span>
+                <span>{selectText(language, '点击智齿', 'TAP THE WISDOM TOOTH')}</span>
               </div>
             )}
 
@@ -561,7 +574,7 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
               }}
               className="px-5 py-2 bg-black/50 hover:bg-white/15 active:scale-95 text-stone-200 border border-white/10 rounded-full font-sans text-xs font-black tracking-widest shadow-xl backdrop-blur-md transition-all duration-300 cursor-pointer"
             >
-              {isEnglish ? 'SKIP' : '跳过'}
+              {selectText(language, '跳过', 'SKIP')}
             </button>
           </div>
         </div>
@@ -592,11 +605,17 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
 
           <div className="absolute top-10 z-30 bg-white/20 backdrop-blur-sm border border-white/10 px-5 py-1.5 rounded-full text-stone-200/90 font-sans font-bold text-xs tracking-[0.2em] shadow-sm animate-pulse flex items-center space-x-2">
             <span className="w-2 h-2 rounded-full bg-[#ffb8d1] animate-ping" />
-            <span>{isEnglish ? 'FAIRY DISCOVERED' : '智齿妖精 · 诞生'}</span>
+            <span>{selectText(language, '智齿妖精 · 诞生', 'FAIRY DISCOVERED')}</span>
           </div>
         </div>
 
       </div>
+
+      {/* Girl Portrait behind Dialogue Box when speaker is Girl (hidden during full-screen toothache animation) */}
+      <GirlDialoguePortrait
+        identity={selectedIdentity}
+        visible={Boolean(showDialogueBox && stage !== 'toothache' && selectedIdentity && currentLineConfig?.isGirl)}
+      />
 
       {/* ================= DIALOGUE BOX OVERLAY (Using /src/assets/UI/对话框.png) ================= */}
       {showDialogueBox && (
@@ -613,9 +632,9 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
             referrerPolicy="no-referrer"
           />
 
-          {/* Speaker Badge positioned comfortably lower & slightly right inside top-left of Dialogue Frame */}
+          {/* Speaker Badge positioned inside top-left of Dialogue Frame */}
           {activeSpeaker && (
-            <div className="absolute top-[25%] left-[12%] md:top-[31%] md:left-[15%] z-20 px-3.5 py-0.5 bg-stone-900/10 border border-stone-800/20 rounded-full text-[10px] md:text-xs font-serif font-bold text-stone-800 tracking-wider">
+            <div className="absolute top-[26%] left-[13%] md:top-[28%] md:left-[14.5%] z-20 px-3.5 py-0.5 bg-stone-900/10 border border-stone-800/20 rounded-full text-[10px] md:text-xs font-serif font-bold text-stone-800 tracking-wider pointer-events-none">
               {activeSpeaker}
             </div>
           )}
@@ -630,7 +649,7 @@ export const SceneWisdomTooth: React.FC<SceneWisdomToothProps> = ({
 
           {/* Navigation Hint Footer (Placed OUTSIDE slightly higher below dialogue frame) */}
           <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] md:text-xs font-mono text-stone-300/90 uppercase tracking-widest text-center whitespace-nowrap pointer-events-none filter drop-shadow-md flex items-center space-x-1.5">
-            <span>✦ {stage === 'fairy_loop' ? (isEnglish ? 'ENTER NEXT SCENE' : '前往下一个界面') : (isEnglish ? 'CLICK TO CONTINUE' : '点击继续')} ✦</span>
+            <span>✦ {stage === 'fairy_loop' ? selectText(language, '前往下一个界面', 'ENTER NEXT SCENE') : selectText(language, '点击继续', 'CLICK TO CONTINUE')} ✦</span>
             <span className="animate-bounce text-xs font-bold text-stone-200">▼</span>
           </div>
         </div>

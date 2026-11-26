@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { SceneId, QuestionnaireAnswers } from './types';
+import { SceneId, QuestionnaireAnswers, AppLanguage } from './types';
 import { DIALOGUE_SCRIPT } from './data/dialogue';
 import { LanguageHeader } from './components/LanguageHeader';
 import { NovelFrame } from './components/NovelFrame';
@@ -17,6 +17,7 @@ import { SceneTransitionalBigText } from './components/SceneTransitionalBigText'
 import { InitialPreloader } from './components/InitialPreloader';
 import { audioManager } from './utils/audio';
 import { assets } from './utils/assets';
+import { selectText } from './utils/i18n';
 
 const SCENE_ORDER: SceneId[] = [
   'portfolio',
@@ -86,16 +87,23 @@ export default function App() {
   const [prologueProgress, setPrologueProgress] = useState<'active' | 'completed'>('active');
   const [questionnaireProgress, setQuestionnaireProgress] = useState<'none' | 'active' | 'completed'>('none');
   const [scaleGirlProgress, setScaleGirlProgress] = useState<'intro' | 'completed'>('intro');
-  const [introProgress, setIntroProgress] = useState<'active' | 'completed'>('active');
+  const [heartFeatherProgress, setHeartFeatherProgress] = useState<'active' | 'ended'>('active');
   const [prevScene, setPrevScene] = useState<SceneId>('portfolio');
   const [nextScene, setNextScene] = useState<SceneId>('portfolio');
   const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
 
-  const [isEnglish, setIsEnglish] = useState<boolean>(false);
+  const [language, setLanguage] = useState<AppLanguage>('zh-CN');
   const [isMuted, setIsMuted] = useState<boolean>(false); // Starts muted by default for general compliance, easily toggled in UI
   const [dialogueFinishedScenes, setDialogueFinishedScenes] = useState<string[]>([]);
   const [currentDialogueLineId, setCurrentDialogueLineId] = useState<string>('');
   const [isIntroSequenceFinished, setIsIntroSequenceFinished] = useState<boolean>(false);
+  const [visitedProjectIds, setVisitedProjectIds] = useState<string[]>([]);
+  const [visitedSlideshowIds, setVisitedSlideshowIds] = useState<string[]>([]);
+
+  // Synchronise html lang attribute for proper Simplified/Traditional Chinese glyph rendering
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   // Smooth architectural scene transition interceptor
   const setCurrentScene = (nextSceneVal: SceneId | ((prev: SceneId) => SceneId)) => {
@@ -131,6 +139,9 @@ export default function App() {
   // Synchronise or reset on scene shifts
   useEffect(() => {
     setCurrentDialogueLineId('');
+    if (currentScene !== 'heart_feather') {
+      setHeartFeatherProgress('active');
+    }
     if (currentScene === 'menu') {
       setQuestionnaireProgress('none');
     } else if (currentScene === 'questionnaire' && questionnaireProgress === 'none') {
@@ -138,9 +149,9 @@ export default function App() {
     }
   }, [currentScene, questionnaireProgress]);
 
-  // Synchronise active BGM track according to scene
+  // Synchronise active BGM track according to scene (unify portfolio & author pages)
   useEffect(() => {
-    if (currentScene === 'portfolio') {
+    if (currentScene === 'portfolio' || currentScene === 'intro') {
       audioManager.switchBgmTrack('portfolio');
     } else {
       audioManager.switchBgmTrack('default');
@@ -158,6 +169,12 @@ export default function App() {
 
   // Navigate to next scene
   const handleNextScene = () => {
+    // Cut the transition from "看见" (heart_feather) to author page (intro)
+    if (currentScene === 'heart_feather') {
+      setHeartFeatherProgress('ended');
+      audioManager.playDeepChime();
+      return;
+    }
     const currentIndex = SCENE_ORDER.indexOf(currentScene);
     if (currentIndex < SCENE_ORDER.length - 1) {
       const nextId = SCENE_ORDER[currentIndex + 1];
@@ -187,7 +204,7 @@ export default function App() {
         if (prologueProgress !== 'completed') {
           return (
             <SceneTransitionalBigText 
-              isEnglish={isEnglish} 
+              language={language} 
               chapterLabelCn="果实"
               chapterLabelEn="FRUIT"
               onComplete={() => {
@@ -198,10 +215,21 @@ export default function App() {
         }
         return (
           <ScenePortfolio 
-            isEnglish={isEnglish} 
+            language={language} 
             isDialogueCompleted={isDialogueCompleted}
+            visitedProjectIds={visitedProjectIds}
+            onMarkProjectVisited={(projectId) => {
+              setVisitedProjectIds((prev) => (prev.includes(projectId) ? prev : [...prev, projectId]));
+            }}
+            visitedSlideshowIds={visitedSlideshowIds}
+            onMarkSlideshowVisited={(projectId) => {
+              setVisitedSlideshowIds((prev) => (prev.includes(projectId) ? prev : [...prev, projectId]));
+            }}
             onEnterWorld={() => {
               setCurrentScene('menu');
+            }}
+            onEnterAuthor={() => {
+              setCurrentScene('intro');
             }}
           />
         );
@@ -212,14 +240,14 @@ export default function App() {
               setCurrentScene('questionnaire');
               setQuestionnaireProgress('active');
             }} 
-            isEnglish={isEnglish} 
+            language={language} 
           />
         );
       case 'questionnaire':
         if (questionnaireProgress !== 'completed') {
           return (
             <SceneTVChannelTransition 
-              isEnglish={isEnglish} 
+              language={language} 
               onComplete={() => {
                 setQuestionnaireProgress('completed');
               }} 
@@ -230,7 +258,7 @@ export default function App() {
           <SceneQuestionnaire 
             answers={answers} 
             setAnswers={setAnswers} 
-            isEnglish={isEnglish} 
+            language={language} 
             onComplete={() => {
               handleSceneDialogueComplete();
               handleNextScene();
@@ -243,7 +271,7 @@ export default function App() {
         if (scaleGirlProgress !== 'completed') {
           return (
             <SceneTransitionalBigText 
-              isEnglish={isEnglish}
+              language={language}
               chapterLabelCn="称量"
               chapterLabelEn="WEIGHING"
               theme="dark"
@@ -262,7 +290,7 @@ export default function App() {
         return (
           <SceneScaleGirl 
             answers={answers} 
-            isEnglish={isEnglish} 
+            language={language} 
             onComplete={handleNextScene}
             isDialogueCompleted={isDialogueCompleted}
             currentDialogueLineId={currentDialogueLineId}
@@ -271,41 +299,69 @@ export default function App() {
       case 'wisdom_tooth':
         return (
           <SceneWisdomTooth 
-            isEnglish={isEnglish} 
+            language={language} 
             onComplete={handleNextScene}
             isDialogueCompleted={isDialogueCompleted}
+            selectedIdentity={answers.identity}
           />
         );
       case 'heart_feather':
-        return (
-          <SceneHeartFeather 
-            isEnglish={isEnglish} 
-            onComplete={handleNextScene}
-          />
-        );
-      case 'intro':
-        if (introProgress !== 'completed') {
+        if (heartFeatherProgress === 'ended') {
           return (
             <SceneTransitionalBigText 
-              isEnglish={isEnglish}
-              chapterLabelCn="初见"
-              chapterLabelEn="INTRODUCTION"
+              language={language}
+              chapterLabelCn="看见"
+              chapterLabelEn="SEEING"
               theme="dark"
               slides={[
                 {
-                  textCn: "物换星的故事还在继续",
-                  textEn: "The story of Wuxingxing is still continuing."
+                  textCn: "她习惯性地伸出手，想再找点什么，让天平恢复平衡。",
+                  textEn: "Out of habit, she reached out, looking for something else to bring the scale back into balance."
+                },
+                {
+                  textCn: "可是，精灵还在等她。",
+                  textEn: "Yet the elf was still waiting for her."
+                },
+                {
+                  textCn: "女孩犹豫了一会儿，终于收回了手，走向精灵。",
+                  textEn: "The girl hesitated for a moment, then finally pulled back her hand and walked toward the elf."
+                },
+                {
+                  textCn: "在很远很远的地方，物换星依然低头看着那些无法入睡的人。",
+                  textEn: "Far, far away, Wuhuanxing still looked down upon those who could not sleep."
+                },
+                {
+                  textCn: "那一晚，它看见一个女孩，带着懵懂的愿望，和一个刚从智齿里跑出来的精灵，做出了一点不同的选择。",
+                  textEn: "That night, it watched a girl carrying a naive wish, together with an elf who had just slipped out of a wisdom tooth, make a slightly different choice."
+                },
+                {
+                  textCn: "物换星的故事还在继续。",
+                  textEn: "The story of Wuhuanxing continues."
                 }
               ]}
+              stayWithActionButton={{
+                labelCn: "返回果实页面",
+                labelEn: "Return to Fruit Page"
+              }}
               onComplete={() => {
-                setIntroProgress('completed');
+                setCurrentScene('portfolio');
               }}
             />
           );
         }
         return (
+          <SceneHeartFeather 
+            language={language} 
+            onComplete={() => {
+              setHeartFeatherProgress('ended');
+              audioManager.playDeepChime();
+            }}
+          />
+        );
+      case 'intro':
+        return (
           <SceneIntro 
-            isEnglish={isEnglish} 
+            language={language} 
             isDialogueCompleted={isDialogueCompleted}
             onDialogueComplete={handleSceneDialogueComplete}
             onIntroSequenceComplete={() => setIsIntroSequenceFinished(true)}
@@ -324,7 +380,7 @@ export default function App() {
 
   // Determine app-level background color based on active scene
   const getSceneBgClass = () => {
-    if (currentScene === 'scale_girl' || currentScene === 'wisdom_tooth' || (currentScene === 'intro' && introProgress !== 'completed')) return 'bg-black';
+    if (currentScene === 'scale_girl' || currentScene === 'wisdom_tooth' || (currentScene === 'heart_feather' && heartFeatherProgress === 'ended')) return 'bg-black';
     if (currentScene === 'menu') return 'bg-[#1a1e1e]';
     if (currentScene === 'portfolio') return 'bg-[#effffb]';
     return 'bg-[#FCFAF6]';
@@ -335,27 +391,28 @@ export default function App() {
       {!hasPreloaded && (
         <InitialPreloader 
           onComplete={() => setHasPreloaded(true)} 
-          isEnglish={isEnglish} 
+          language={language} 
         />
       )}
       
       {/* Top Navigation Headers */}
       <LanguageHeader 
-        isEnglish={isEnglish} 
-        setIsEnglish={setIsEnglish} 
+        language={language} 
+        setLanguage={setLanguage} 
         isMuted={isMuted} 
         setIsMuted={setIsMuted} 
-        currentScene={currentScene}
-        setCurrentScene={setCurrentScene}
+        currentScene={currentScene} 
+        setCurrentScene={setCurrentScene} 
         sceneOrder={SCENE_ORDER}
         sceneNames={SCENE_NAMES}
+        isDarkOverride={currentScene === 'heart_feather' && heartFeatherProgress === 'ended'}
       />
 
       {/* Main active content view with smooth motion transition */}
-      <main className="flex-1 w-full relative z-10 flex flex-col">
+      <main className="flex-1 w-full flex flex-col">
         <AnimatePresence mode="wait">
           <motion.div
-            key={`${currentScene}_${questionnaireProgress}_${prologueProgress}_${scaleGirlProgress}_${introProgress}`}
+            key={`${currentScene}_${questionnaireProgress}_${prologueProgress}_${scaleGirlProgress}_${heartFeatherProgress}`}
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -15 }}
@@ -368,16 +425,17 @@ export default function App() {
       </main>
 
       {/* Floating Dialogue Console Layer (Hides on start menu, during big text screens, and before questionnaire completes) */}
-      {currentScene !== 'menu' && !isDialogueCompleted && activeDialogueLines.length > 0 && !(currentScene === 'portfolio' && prologueProgress !== 'completed') && !(currentScene === 'questionnaire' && questionnaireProgress !== 'completed') && !(currentScene === 'scale_girl' && scaleGirlProgress !== 'completed') && !(currentScene === 'intro' && introProgress !== 'completed') && (
+      {currentScene !== 'menu' && !isDialogueCompleted && activeDialogueLines.length > 0 && !(currentScene === 'portfolio' && prologueProgress !== 'completed') && !(currentScene === 'questionnaire' && questionnaireProgress !== 'completed') && !(currentScene === 'scale_girl' && scaleGirlProgress !== 'completed') && !(currentScene === 'heart_feather' && heartFeatherProgress === 'ended') && (
         <NovelFrame
           key={currentScene}
           lines={activeDialogueLines}
-          isEnglish={isEnglish}
+          language={language}
           onSceneComplete={handleSceneDialogueComplete}
           onNextChapter={currentScene === 'portfolio' ? undefined : (currentScene === 'intro' ? () => setCurrentScene('portfolio') : handleNextScene)}
           isCentered={currentScene === 'questionnaire'}
           onLineChange={(_idx, line) => setCurrentDialogueLineId(line.id)}
           isDark={currentScene === 'scale_girl'}
+          selectedIdentity={answers.identity}
         />
       )}
 
@@ -399,7 +457,7 @@ export default function App() {
               id="btn_narrative_bottom_action"
             >
               <span className="font-wenkai tracking-wider font-normal">
-                {isEnglish ? 'Return to Portfolio' : '返回“果实”页面'}
+                {selectText(language, '返回“果实”页面', 'Return to Portfolio')}
               </span>
               <span className="text-white/60 group-hover:text-white/90 text-xs font-mono transition-colors">
                 →
@@ -412,7 +470,7 @@ export default function App() {
               id="btn_narrative_bottom_action"
             >
               <span className="font-wenkai md:font-mono font-bold tracking-wide">
-                {isEnglish ? 'PROCEED TO NEXT STATION →' : '前往下一个车站 →'}
+                {selectText(language, '前往下一个车站 →', 'PROCEED TO NEXT STATION →')}
               </span>
             </button>
           )}
@@ -522,10 +580,11 @@ export default function App() {
                 transition={{ duration: 1.25, times: [0, 0.5, 1] }}
                 className="font-mono text-[9px] uppercase tracking-[0.25em] text-stone-550 mb-1.5"
               >
-                {isEnglish 
-                  ? `Leaving: ${SCENE_LABELS_EN[prevScene] || prevScene.toUpperCase()}`
-                  : `驶离车站: ${SCENE_LABELS_CN[prevScene] || prevScene}`
-                }
+                {selectText(
+                  language,
+                  `驶离车站: ${SCENE_LABELS_CN[prevScene] || prevScene}`,
+                  `Leaving: ${SCENE_LABELS_EN[prevScene] || prevScene.toUpperCase()}`
+                )}
               </motion.div>
 
               <motion.div
@@ -534,10 +593,11 @@ export default function App() {
                 transition={{ delay: 0.42, duration: 0.6, ease: 'easeOut' }}
                 className="font-serif text-[15px] font-black tracking-widest text-stone-900"
               >
-                {isEnglish
-                  ? SCENE_LABELS_EN[nextScene]
-                  : SCENE_LABELS_CN[nextScene]
-                }
+                {selectText(
+                  language,
+                  SCENE_LABELS_CN[nextScene],
+                  SCENE_LABELS_EN[nextScene]
+                )}
               </motion.div>
               
               <div className="mt-4 flex items-center justify-center space-x-1.5 opacity-60">

@@ -1,25 +1,30 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { AppLanguage } from '../types';
 import { DialogueLine } from '../data/dialogue';
 import { audioManager } from '../utils/audio';
+import { selectText } from '../utils/i18n';
+import { GirlDialoguePortrait, GirlIdentity } from './GirlDialoguePortrait';
 
 interface NovelFrameProps {
   lines: DialogueLine[];
   onSceneComplete: () => void;
-  isEnglish: boolean;
+  language: AppLanguage;
   onNextChapter?: () => void;
   isCentered?: boolean;
   onLineChange?: (lineIndex: number, currentLine: DialogueLine) => void;
   isDark?: boolean;
+  selectedIdentity?: GirlIdentity;
 }
 
 export const NovelFrame: React.FC<NovelFrameProps> = ({
   lines,
   onSceneComplete,
-  isEnglish,
+  language,
   onNextChapter,
   isCentered = false,
   onLineChange,
-  isDark = false
+  isDark = false,
+  selectedIdentity
 }) => {
   const [lineIndex, setLineIndex] = useState(0);
   const [typedText, setTypedText] = useState('');
@@ -48,7 +53,7 @@ export const NovelFrame: React.FC<NovelFrameProps> = ({
     lastClickTimeRef.current = now;
 
     if (isTyping) {
-      const fullText = isEnglish ? currentLine.enText : currentLine.text;
+      const fullText = selectText(language, currentLine.text, currentLine.enText);
       setTypedText(fullText);
       setIsTyping(false);
       audioManager.playClick();
@@ -81,7 +86,7 @@ export const NovelFrame: React.FC<NovelFrameProps> = ({
   useEffect(() => {
     if (!currentLine) return;
     
-    const textToType = isEnglish ? currentLine.enText : currentLine.text;
+    const textToType = selectText(language, currentLine.text, currentLine.enText);
     setTypedText('');
     setIsTyping(true);
 
@@ -103,7 +108,7 @@ export const NovelFrame: React.FC<NovelFrameProps> = ({
     }, 25);
 
     return () => clearInterval(interval);
-  }, [lineIndex, isEnglish, currentLine]);
+  }, [lineIndex, language, currentLine]);
 
   // Handle global click anywhere to advance dialog
   useEffect(() => {
@@ -135,7 +140,7 @@ export const NovelFrame: React.FC<NovelFrameProps> = ({
     return () => {
       document.removeEventListener('click', handleGlobalClick, true);
     };
-  }, [lineIndex, isTyping, isEnglish, lines, currentLine, hasChoices]);
+  }, [lineIndex, isTyping, language, lines, currentLine, hasChoices]);
 
   // Auto progression - trigger auto-continue when line stays/pauses for over 4.5 seconds
   useEffect(() => {
@@ -146,7 +151,7 @@ export const NovelFrame: React.FC<NovelFrameProps> = ({
     }, 4000);
 
     return () => clearTimeout(timeout);
-  }, [isTyping, lineIndex, isEnglish, lines, currentLine, hasChoices]);
+  }, [isTyping, lineIndex, language, lines, currentLine, hasChoices]);
 
   // Reset index when lines change (new chapter)
   useEffect(() => {
@@ -157,12 +162,25 @@ export const NovelFrame: React.FC<NovelFrameProps> = ({
   if (!currentLine) return null;
 
   const topPositionClass = isCentered ? "top-1/2" : "top-[72%] md:top-[74%]";
+  const isGirlSpeaker =
+    Boolean(currentLine.isGirl) ||
+    currentLine.speaker === '女孩' ||
+    currentLine.speaker === '？？' ||
+    currentLine.enSpeaker === 'The girl' ||
+    currentLine.enSpeaker === 'Girl' ||
+    currentLine.enSpeaker === '??';
 
   return (
-    <div 
-      className={`fixed ${topPositionClass} left-1/2 -translate-x-1/2 -translate-y-1/2 scale-105 md:scale-110 w-[88vw] max-w-[560px] aspect-[907/484] z-50 select-none animate-fade-in pointer-events-auto cursor-pointer filter drop-shadow-xl flex items-center justify-center p-8 md:p-12`}
-      id="dialog_frame"
-    >
+    <>
+      <GirlDialoguePortrait
+        identity={selectedIdentity}
+        visible={Boolean(selectedIdentity && isGirlSpeaker)}
+      />
+
+      <div 
+        className={`fixed ${topPositionClass} left-1/2 -translate-x-1/2 -translate-y-1/2 scale-105 md:scale-110 w-[88vw] max-w-[560px] aspect-[907/484] z-50 select-none animate-fade-in pointer-events-auto cursor-pointer filter drop-shadow-xl flex items-center justify-center p-8 md:p-12`}
+        id="dialog_frame"
+      >
       {/* Uploaded Dialogue PNG Frame - strictly preserving original 907:484 aspect ratio */}
       <img 
         src={isDark ? "/src/assets/UI/对话框b.png" : "/src/assets/UI/对话框.png"}
@@ -170,6 +188,19 @@ export const NovelFrame: React.FC<NovelFrameProps> = ({
         className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
         referrerPolicy="no-referrer"
       />
+
+      {/* Speaker Nameplate when the girl is speaking */}
+      {isGirlSpeaker && (
+        <div
+          className={`absolute top-[26%] left-[13%] md:top-[28%] md:left-[14.5%] z-20 px-3.5 py-0.5 rounded-full text-[10px] md:text-xs font-serif font-bold tracking-wider pointer-events-none ${
+            isDark
+              ? 'bg-white/15 border border-white/25 text-stone-100'
+              : 'bg-stone-900/10 border border-stone-800/20 text-stone-800'
+          }`}
+        >
+          {language === 'en' ? '??' : '？？'}
+        </div>
+      )}
 
       {/* Choice options positioned ABOVE the dialogue frame */}
       {hasChoices && !isTyping && (
@@ -200,7 +231,7 @@ export const NovelFrame: React.FC<NovelFrameProps> = ({
               <div className="relative z-10 flex items-center justify-center space-x-3 text-stone-200 group-hover:text-white font-medium drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
                 <div className="w-5 md:w-8 h-px bg-gradient-to-r from-transparent to-stone-400/50 group-hover:to-amber-200/70 transition-colors duration-300" />
                 <span className="text-[9px] text-amber-200/60 group-hover:text-amber-200 group-hover:rotate-45 transition-all duration-300">✦</span>
-                <span className="whitespace-nowrap pl-0.5">{isEnglish ? choice.enText : choice.text}</span>
+                <span className="whitespace-nowrap pl-0.5">{selectText(language, choice.text, choice.enText)}</span>
                 <span className="text-[9px] text-amber-200/60 group-hover:text-amber-200 group-hover:rotate-45 transition-all duration-300">✦</span>
                 <div className="w-5 md:w-8 h-px bg-gradient-to-l from-transparent to-stone-400/50 group-hover:to-amber-200/70 transition-colors duration-300" />
               </div>
@@ -209,15 +240,16 @@ export const NovelFrame: React.FC<NovelFrameProps> = ({
         </div>
       )}
 
-      {/* Narrative Text - centered within the dialogue box */}
-      <div className={`relative z-10 w-[68%] max-w-[350px] ${isDark ? 'text-white' : 'text-stone-850'} text-xs md:text-sm leading-relaxed md:leading-loose tracking-wide font-wenkai font-bold text-center flex flex-col items-center justify-center whitespace-pre-wrap`}>
-        <div>
-          {typedText}
-          {isTyping && (
-            <span className={`inline-block w-1.5 h-3.5 ml-1 ${isDark ? 'bg-white' : 'bg-[#1c1f22]'} animate-pulse align-middle`} />
-          )}
+        {/* Narrative Text - centered within the dialogue box */}
+        <div className={`relative z-10 w-[68%] max-w-[350px] ${isDark ? 'text-white' : 'text-stone-850'} text-xs md:text-sm leading-relaxed md:leading-loose tracking-wide font-wenkai font-bold text-center flex flex-col items-center justify-center whitespace-pre-wrap`}>
+          <div>
+            {typedText}
+            {isTyping && (
+              <span className={`inline-block w-1.5 h-3.5 ml-1 ${isDark ? 'bg-white' : 'bg-[#1c1f22]'} animate-pulse align-middle`} />
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };

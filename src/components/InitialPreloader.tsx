@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { AppLanguage } from '../types';
 import { assetPreloader, PreloadProgress } from '../utils/preloader';
+import { selectText } from '../utils/i18n';
 
 interface InitialPreloaderProps {
   onComplete: () => void;
-  isEnglish?: boolean;
+  language?: AppLanguage;
 }
 
-export const InitialPreloader: React.FC<InitialPreloaderProps> = ({ onComplete, isEnglish = false }) => {
+export const InitialPreloader: React.FC<InitialPreloaderProps> = ({
+  onComplete,
+  language = 'zh-CN' as AppLanguage,
+}) => {
   const [progress, setProgress] = useState<number>(0);
   const [isFinished, setIsFinished] = useState<boolean>(false);
   const [currentAsset, setCurrentAsset] = useState<string>('');
@@ -61,10 +66,10 @@ export const InitialPreloader: React.FC<InitialPreloaderProps> = ({ onComplete, 
           {/* Title */}
           <div className="text-center mb-8">
             <h1 className="text-2xl md:text-3xl font-serif text-[#e1e1e1] tracking-[0.3em] font-light mb-2">
-              物换星
+              {selectText(language, '物换星', 'WUHUANXING')}
             </h1>
             <p className="text-xs font-mono text-[#cff1f6]/80 tracking-[0.2em] uppercase font-bold">
-              {isEnglish ? 'LOADING NARRATIVE EXPERIENCE' : '正在初始化探索之旅'}
+              {selectText(language, '正在初始化探索之旅', 'LOADING NARRATIVE EXPERIENCE')}
             </p>
           </div>
 
@@ -72,7 +77,7 @@ export const InitialPreloader: React.FC<InitialPreloaderProps> = ({ onComplete, 
           <div className="w-64 md:w-80 flex flex-col items-center">
             {/* Percentage Indicator */}
             <div className="w-full flex justify-between items-center mb-2 font-mono text-xs text-stone-400 font-bold tracking-widest">
-              <span>{isEnglish ? 'PROGRESS' : '加载进度'}</span>
+              <span>{selectText(language, '加载进度', 'PROGRESS')}</span>
               <span className="text-[#3dd3c4] font-mono text-sm">{progress}%</span>
             </div>
 
@@ -88,7 +93,7 @@ export const InitialPreloader: React.FC<InitialPreloaderProps> = ({ onComplete, 
             {/* Current Asset Loading Path Info */}
             <div className="mt-4 h-5 overflow-hidden text-center w-full">
               <p className="text-[10px] font-mono text-stone-500 truncate tracking-wide">
-                {currentAsset ? `Preloading: ${currentAsset.split('/').pop()}` : (isEnglish ? 'Preparing assets...' : '准备核心资源...')}
+                {currentAsset ? `Preloading: ${currentAsset.split('/').pop()}` : selectText(language, '准备核心资源...', 'Preparing assets...')}
               </p>
             </div>
           </div>
@@ -96,7 +101,7 @@ export const InitialPreloader: React.FC<InitialPreloaderProps> = ({ onComplete, 
           {/* Footer Aesthetic Tip */}
           <div className="absolute bottom-10 text-center">
             <p className="text-[10px] font-mono text-stone-500 tracking-widest uppercase">
-              ~ {isEnglish ? 'Synchronizing media & interactive modules' : '正在载入高清素材与声效库'} ~
+              ~ {selectText(language, '正在载入高清素材与声效库', 'Synchronizing media & interactive modules')} ~
             </p>
           </div>
         </motion.div>

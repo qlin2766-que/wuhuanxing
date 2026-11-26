@@ -68,6 +68,10 @@ export interface AssetRegistry {
     girlStudent: ImageAsset;
     girlCreator: ImageAsset;
     girlArtPractitioner: ImageAsset;
+    // NEW: Three identity dialogue portrait PNGs
+    girlDialogueStudent: ImageAsset;
+    girlDialogueCreator: ImageAsset;
+    girlDialogueArtPractitioner: ImageAsset;
     // NEW: Portfolio dynamic card image overrides
     portfolioProjects: Record<string, {
       cardImageSrc?: string;      // Image override path for the primary list card
@@ -75,6 +79,8 @@ export interface AssetRegistry {
       videoEmbedEnabled?: boolean; // Set true to load embedding iframe/player below
       videoEmbedUrl?: string;     // Embed url e.g. "https://www.youtube.com/embed/..." or direct webm URL
       staticPortfolioImages?: string[]; // Array of static portfolio document / slides images (e.g. 物换星 0..10)
+      unreadIconSrc?: string;       // Apple icon shown on portfolio card before project is viewed
+      readIconSrc?: string;         // Apple icon shown on portfolio card after project is viewed
     }>;
   };
 
@@ -271,6 +277,19 @@ export const assets: AssetRegistry = {
       src: '/src/assets/images/girl3.png',
       alt: 'Art Practitioner Portrait (girl3.png)',
     },
+    // NEW: Three identity dialogue portrait PNGs
+    girlDialogueStudent: {
+      src: '/src/assets/images/girl学生立绘.png',
+      alt: 'Student Dialogue Portrait (girl学生立绘.png)',
+    },
+    girlDialogueCreator: {
+      src: '/src/assets/images/girl创作立绘.png',
+      alt: 'Creator Dialogue Portrait (girl创作立绘.png)',
+    },
+    girlDialogueArtPractitioner: {
+      src: '/src/assets/images/girl职业立绘.png',
+      alt: 'Art Practitioner Dialogue Portrait (girl职业立绘.png)',
+    },
     // NEW: Centralized Portfolio Custom images and custom video embeds
     portfolioProjects: {
       drift_of_the_unfixed: {
@@ -278,46 +297,107 @@ export const assets: AssetRegistry = {
         detailImageSrc: '/src/assets/作品集/无定之流/无定之流2.jpg',
         videoEmbedEnabled: true,
         videoEmbedUrl: '/src/assets/作品集/无定之流/IMG_1608.mov',
+        unreadIconSrc: '/src/assets/UI/苹果icon无定之流-未读.png',
+        readIconSrc: '/src/assets/UI/苹果icon无定之流-已读.png',
+        staticPortfolioImages: [
+          '/src/assets/作品集/无定之流/无定之流-01.png',
+          '/src/assets/作品集/无定之流/无定之流-02.png',
+          '/src/assets/作品集/无定之流/无定之流-03.png',
+          '/src/assets/作品集/无定之流/无定之流-04.png',
+          '/src/assets/作品集/无定之流/无定之流-05.png',
+          '/src/assets/作品集/无定之流/无定之流-06.png',
+          '/src/assets/作品集/无定之流/无定之流-07.png',
+          '/src/assets/作品集/无定之流/无定之流-08.png',
+          '/src/assets/作品集/无定之流/无定之流-09.png',
+          '/src/assets/作品集/无定之流/无定之流-10.png',
+        ],
       },
       animism: {
         cardImageSrc: '/src/assets/作品集/泛灵/泛灵海报.png',
         detailImageSrc: '/src/assets/作品集/泛灵/泛灵海报.png',
         videoEmbedEnabled: false,
         videoEmbedUrl: '',
+        unreadIconSrc: '/src/assets/UI/苹果icon泛灵-未读.png',
+        readIconSrc: '/src/assets/UI/苹果icon泛灵-已读.png',
+        staticPortfolioImages: [
+          '/src/assets/作品集/泛灵/泛灵-00.png',
+          '/src/assets/作品集/泛灵/泛灵-01.png',
+          '/src/assets/作品集/泛灵/泛灵-02.png',
+          '/src/assets/作品集/泛灵/泛灵-03.png',
+          '/src/assets/作品集/泛灵/泛灵-04.png',
+          '/src/assets/作品集/泛灵/泛灵-05.png',
+          '/src/assets/作品集/泛灵/泛灵-06.png',
+          '/src/assets/作品集/泛灵/泛灵-07.png',
+          '/src/assets/作品集/泛灵/泛灵-08.png',
+          '/src/assets/作品集/泛灵/泛灵-09.png',
+        ],
       },
       wuxingxing: {
         cardImageSrc: '/src/assets/作品集/物换星/物换星海报.png',
         detailImageSrc: '/src/assets/作品集/物换星/物换星海报.png',
         videoEmbedEnabled: false,
         videoEmbedUrl: '',
+        unreadIconSrc: '/src/assets/UI/苹果icon物换星-未读.png',
+        readIconSrc: '/src/assets/UI/苹果icon物换星-已读.png',
         staticPortfolioImages: [
-          '/src/assets/作品集/物换星/物换星0.png',
-          '/src/assets/作品集/物换星/物换星1.png',
-          '/src/assets/作品集/物换星/物换星2.png',
-          '/src/assets/作品集/物换星/物换星3.png',
-          '/src/assets/作品集/物换星/物换星4.png',
-          '/src/assets/作品集/物换星/物换星5.png',
-          '/src/assets/作品集/物换星/物换星6.png',
-          '/src/assets/作品集/物换星/物换星7.png',
-          '/src/assets/作品集/物换星/物换星8.png',
-          '/src/assets/作品集/物换星/物换星9.png',
-          '/src/assets/作品集/物换星/物换星10.png',
+          '/src/assets/作品集/物换星/物换星-00.png',
+          '/src/assets/作品集/物换星/物换星-01.png',
+          '/src/assets/作品集/物换星/物换星-02.png',
+          '/src/assets/作品集/物换星/物换星-04.png',
+          '/src/assets/作品集/物换星/物换星-05.png',
+          '/src/assets/作品集/物换星/物换星-06.png',
+          '/src/assets/作品集/物换星/物换星-07.png',
+          '/src/assets/作品集/物换星/物换星-08.png',
+          '/src/assets/作品集/物换星/物换星-09.png',
+          '/src/assets/作品集/物换星/物换星-10.png',
         ],
       },
+      maobuki: {
+        cardImageSrc: '/src/assets/作品集/猫布奇/猫布奇-01.png',
+        detailImageSrc: '/src/assets/作品集/猫布奇/猫布奇-01.png',
+        videoEmbedEnabled: false,
+        videoEmbedUrl: '',
+        unreadIconSrc: '/src/assets/UI/苹果icon猫布奇-未读.png',
+        readIconSrc: '/src/assets/UI/苹果icon猫布奇-已读.png',
+        staticPortfolioImages: [
+          '/src/assets/作品集/猫布奇/猫布奇-01.png',
+          '/src/assets/作品集/猫布奇/猫布奇-02.png',
+          '/src/assets/作品集/猫布奇/猫布奇-03.png',
+          '/src/assets/作品集/猫布奇/猫布奇-04.png',
+          '/src/assets/作品集/猫布奇/猫布奇-05.png',
+          '/src/assets/作品集/猫布奇/猫布奇-06.png',
+          '/src/assets/作品集/猫布奇/猫布奇-07.png',
+          '/src/assets/作品集/猫布奇/猫布奇-08.png',
+          '/src/assets/作品集/猫布奇/猫布奇-09.png',
+          '/src/assets/作品集/猫布奇/猫布奇-10.png',
+          '/src/assets/作品集/猫布奇/猫布奇-11.png',
+        ],
+      },
+      explorations_archive: {
+        cardImageSrc: '',
+        detailImageSrc: '',
+        videoEmbedEnabled: false,
+        videoEmbedUrl: '',
+        unreadIconSrc: '/src/assets/UI/苹果icon探索档案-未读.png',
+        readIconSrc: '/src/assets/UI/苹果icon探索档案-已读.png',
+      },
       iteration: {
-        cardImageSrc: '/src/assets/作品集/迭代/迭代-01.png',
-        detailImageSrc: '/src/assets/作品集/迭代/迭代-01.png',
+        cardImageSrc: '/src/assets/作品集/猫布奇/猫布奇-01.png',
+        detailImageSrc: '/src/assets/作品集/猫布奇/猫布奇-01.png',
         videoEmbedEnabled: false,
         videoEmbedUrl: '',
         staticPortfolioImages: [
-          '/src/assets/作品集/迭代/迭代-01.png',
-          '/src/assets/作品集/迭代/迭代-02.png',
-          '/src/assets/作品集/迭代/迭代-03.png',
-          '/src/assets/作品集/迭代/迭代-04.png',
-          '/src/assets/作品集/迭代/迭代-05.png',
-          '/src/assets/作品集/迭代/迭代-06.png',
-          '/src/assets/作品集/迭代/迭代-07.png',
-          '/src/assets/作品集/迭代/迭代-08.png',
+          '/src/assets/作品集/猫布奇/猫布奇-01.png',
+          '/src/assets/作品集/猫布奇/猫布奇-02.png',
+          '/src/assets/作品集/猫布奇/猫布奇-03.png',
+          '/src/assets/作品集/猫布奇/猫布奇-04.png',
+          '/src/assets/作品集/猫布奇/猫布奇-05.png',
+          '/src/assets/作品集/猫布奇/猫布奇-06.png',
+          '/src/assets/作品集/猫布奇/猫布奇-07.png',
+          '/src/assets/作品集/猫布奇/猫布奇-08.png',
+          '/src/assets/作品集/猫布奇/猫布奇-09.png',
+          '/src/assets/作品集/猫布奇/猫布奇-10.png',
+          '/src/assets/作品集/猫布奇/猫布奇-11.png',
         ],
       },
       edge_of_irrationality: {

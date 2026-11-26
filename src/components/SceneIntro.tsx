@@ -12,11 +12,13 @@ import {
   X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { AppLanguage } from '../types';
 import { audioManager } from '../utils/audio';
 import { assets } from '../utils/assets';
+import { selectList, selectText } from '../utils/i18n';
 
 interface SceneIntroProps {
-  isEnglish: boolean;
+  language: AppLanguage;
   isDialogueCompleted?: boolean;
   onDialogueComplete?: () => void;
   onReturnToPortfolio?: () => void;
@@ -41,7 +43,7 @@ interface FactNode {
 }
 
 export const SceneIntro: React.FC<SceneIntroProps> = ({ 
-  isEnglish, 
+  language, 
   isDialogueCompleted = false,
   onDialogueComplete, 
   onReturnToPortfolio,
@@ -247,12 +249,12 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
         '• 技术美术：实时图形学基础，着色器编程、粒子解算渲染'
       ],
       enDetails: [
-        '• UI/UX Interface architectures and dynamic flow optimizations',
-        '• Game Level mechanics and deep pacing calibration parameters',
-        '• Graphic structures, shader matrices, and performance fluid simulations',
-        '• Unreal Engine blueprints and high-fidelity physics stack environments',
-        '• TouchDesigner multisource input mappings and sensory device bindings',
-        '• Creative Coding high-FPS performance tunings and mathematical graphics'
+        '• UI/UX',
+        '• Game Design',
+        '• Unreal Engine',
+        '• TouchDesigner',
+        '• Creative Coding',
+        '• Technical Art: real-time graphics fundamentals, shader programming, particle simulation & rendering'
       ]
     },
     {
@@ -326,7 +328,7 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
         '因此比起纯美术或纯开发，我更容易被介于两者之间的位置吸引。'
       ],
       enDetails: [
-        'Brige between technology and art.',
+        'Bridge between technology and art.',
         'I love working in domains that call both for logic and hyper-attentive emotional receptors.',
         'Rather than limiting myself to pure decoration or purely abstract code loops, I drift naturally toward the edge between both.'
       ]
@@ -439,26 +441,44 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
             
             {/* Core Info Details - Left Side (67% width / sm:col-span-8) */}
             <div className="sm:col-span-8 flex flex-col justify-between h-full space-y-3">
-              <div>
-                <div className="text-[9px] font-mono tracking-[0.25em] text-stone-400 uppercase font-bold leading-none">
-                  CREATOR FILE // 02
+              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+                <div className="min-w-0">
+                  <div className="text-[9px] font-mono tracking-[0.25em] text-stone-400 uppercase font-bold leading-none">
+                    CREATOR FILE // 02
+                  </div>
+                  <h2 className="font-sans text-xl sm:text-[22px] font-black text-stone-900 tracking-tight mt-1.5">
+                    {selectText(language, '林经纬 QLin', 'QLin (Lin Jingwei)')}
+                  </h2>
+                  <p className="font-mono text-[9px] text-stone-500 font-bold uppercase tracking-wider mt-0.5">
+                    DESIGNER & DEVELOPER
+                  </p>
                 </div>
-                <h2 className="font-sans text-xl sm:text-2xl font-black text-stone-900 tracking-tight mt-1.5">
-                  林经纬 QLin
-                </h2>
-                <p className="font-mono text-[9px] text-stone-500 font-bold uppercase tracking-wider mt-0.5">
-                  DESIGNER & DEVELOPER
-                </p>
+
+                <div className="ml-auto text-right font-sans text-[11px] sm:text-xs text-stone-600 leading-relaxed pt-0.5 shrink-0">
+                  <div>
+                    <span className="text-stone-400 font-semibold">Email: </span>
+                    <a
+                      href="mailto:qlin2766@gmail.com"
+                      className="text-stone-800 hover:text-stone-950 underline decoration-stone-300 underline-offset-2 font-bold select-all transition-colors"
+                    >
+                      qlin2766@gmail.com
+                    </a>
+                  </div>
+                  <div>
+                    <span className="text-stone-400 font-semibold">Wechat: </span>
+                    <span className="text-stone-800 font-bold select-all">Lookatherrr</span>
+                  </div>
+                </div>
               </div>
 
               <div className="border-t border-dashed border-stone-200 pt-2 space-y-2">
                 <div className="space-y-0.5">
                   <div className="flex items-center space-x-2 text-xs text-stone-800">
                     <span className="w-1 h-1 bg-stone-400" />
-                    <span className="font-bold select-all">{isEnglish ? 'Communication University of China' : '中国传媒大学'}</span>
+                    <span className="font-bold select-all">{selectText(language, '中国传媒大学', 'Communication University of China')}</span>
                   </div>
                   <div className="text-[10px] text-stone-500 italic pl-3 select-all font-light">
-                    {isEnglish ? 'New Media Art Major' : '新媒体艺术专业'}
+                    {selectText(language, '新媒体艺术专业', 'New Media Art Major')}
                   </div>
                 </div>
 
@@ -466,22 +486,22 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
                 <div className="bg-stone-50/50 border border-stone-200/35 p-2.5 space-y-3">
                   <div>
                     <div className="text-[9px] font-mono font-bold text-stone-400 uppercase tracking-wider select-none">
-                      {isEnglish ? 'CREATIVE ROLE' : '创作定位'}
+                      {selectText(language, '创作定位', 'CREATIVE ROLE')}
                     </div>
                     <div className="text-[11px] text-stone-800 font-sans mt-0.5 font-bold leading-tight">
-                      {isEnglish ? 'New Media Art Designer & Interaction Author' : '新媒体艺术设计师 / 交互创作者'}
+                      {selectText(language, '新媒体艺术设计师 / 交互创作者', 'New Media Art Designer & Interaction Author')}
                     </div>
                   </div>
 
                   <div className="border-t border-stone-200/40 pt-2">
                     <div className="text-[9px] font-mono font-bold text-stone-400 uppercase tracking-wider select-none">
-                      {isEnglish ? 'FOCUS AREAS' : '关注方向'}
+                      {selectText(language, '关注方向', 'FOCUS AREAS')}
                     </div>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {focusItems.map((item, idx) => (
                         <span 
                           key={idx} 
-                          title={isEnglish ? item.enDetails : item.details}
+                          title={selectText(language, item.details, item.enDetails)}
                           className="inline-block text-[9px] px-1.5 py-0.5 bg-white text-stone-800 border border-stone-200/80 hover:border-stone-400 font-bold transition-all duration-150 cursor-help"
                         >
                           {item.title}
@@ -517,10 +537,10 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
                   />
                   <Camera size={18} className="mb-1 text-amber-200 animate-pulse" />
                   <span className="text-[9px] font-mono tracking-widest font-bold uppercase text-stone-100">
-                    {isEnglish ? 'REPLACE IMAGE' : '更换图片'}
+                    {selectText(language, '更换图片', 'REPLACE IMAGE')}
                   </span>
                   <span className="text-[7px] text-stone-300 font-mono mt-0.5">
-                    {isEnglish ? 'DRAG OR CLICK' : '直接点击或拖入'}
+                    {selectText(language, '直接点击或拖入', 'DRAG OR CLICK')}
                   </span>
                 </label>
 
@@ -529,7 +549,7 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
                   <button
                     onClick={resetAvatar}
                     className="absolute top-2 right-2 bg-stone-950/85 hover:bg-stone-900 text-stone-300 hover:text-white p-1 border border-stone-800 transition-colors cursor-pointer z-20"
-                    title={isEnglish ? "Reset default image" : "恢复默认图片"}
+                    title={selectText(language, "恢复默认图片", "Reset default image")}
                   >
                     <RotateCcw size={10} />
                   </button>
@@ -558,10 +578,10 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
             <div className="z-20">
               <h4 className="font-sans text-xs font-black text-stone-800 uppercase tracking-widest flex items-center space-x-2">
                 <span className="w-1.5 h-1.5 bg-stone-400 animate-pulse" />
-                <span>{isEnglish ? 'More' : '更多'}</span>
+                <span>{selectText(language, '更多', 'More')}</span>
               </h4>
               <p className="text-[8px] text-stone-400 font-mono uppercase tracking-wider mt-0.5 leading-tight">
-                {isEnglish ? 'Touch beads to unfold detailed nodes' : '点击不规则白气泡，展开对应板块'}
+                {selectText(language, '点击不规则白气泡，展开对应板块', 'Touch beads to unfold detailed nodes')}
               </p>
             </div>
 
@@ -636,7 +656,7 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
                           isActive ? 'fill-stone-900 font-black' : 'fill-stone-800'
                         }`}
                       >
-                        {isEnglish ? fact.enCategory : fact.category}
+                        {selectText(language, fact.category, fact.enCategory)}
                       </text>
                     </g>
                   );
@@ -659,7 +679,7 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
               {/* Header Metadata */}
               <div className="flex justify-between items-center pb-3 border-b border-stone-100 select-none mb-3 text-[9px] font-mono">
                 <span className="px-2 py-0.5 bg-stone-900 text-stone-100 font-bold tracking-widest uppercase">
-                  {isEnglish ? activeFact.enCategory : activeFact.category}
+                  {selectText(language, activeFact.category, activeFact.enCategory)}
                 </span>
                 <span className="text-stone-400 font-bold">NODE: 0{facts.indexOf(activeFact) + 1}</span>
               </div>
@@ -667,17 +687,17 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
               {/* Text Content Block */}
               <div className="space-y-3.5 animate-fade-in select-text overflow-y-auto max-h-[190px] pr-1">
                 <h4 className="font-sans text-xs md:text-sm font-black text-stone-900 uppercase tracking-widest">
-                  {isEnglish ? activeFact.enTitle : activeFact.title}
+                  {selectText(language, activeFact.title, activeFact.enTitle)}
                 </h4>
 
                 {activeFact.summary && (
                   <p className="text-[11px] text-stone-600 font-sans leading-relaxed tracking-wide bg-stone-50/50 p-2.5 border-l border-stone-400 font-light select-text">
-                    {isEnglish ? activeFact.enSummary : activeFact.summary}
+                    {selectText(language, activeFact.summary, activeFact.enSummary)}
                   </p>
                 )}
 
                 <ul className="space-y-1.5 select-text">
-                  {(isEnglish ? activeFact.enDetails : activeFact.details).map((line, lIdx) => {
+                  {selectList(language, activeFact.details, activeFact.enDetails).map((line, lIdx) => {
                     const isHighlight = line.includes('—') || line.includes(':') || line.startsWith('•');
                     return (
                       <li 
@@ -697,7 +717,7 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
             {/* Flat Architectural Details Footer */}
             <div className="border-t border-stone-100 pt-3 flex items-center justify-between text-[10px] font-mono text-stone-400 select-none">
               <span>[ SYSTEM OVERVIEW ]</span>
-              <span className="font-bold text-stone-500 uppercase tracking-wider">{isEnglish ? 'TACTILE SENSING' : '数字体温 // OK'}</span>
+              <span className="font-bold text-stone-500 uppercase tracking-wider">{selectText(language, '数字体温 // OK', 'TACTILE SENSING')}</span>
             </div>
           </div>
 
@@ -746,7 +766,7 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
               />
             </svg>
             <span className="relative z-10 text-stone-850 font-serif font-black text-xs tracking-wider select-none">
-              {isEnglish ? 'Hello' : '你好'}
+              {selectText(language, '你好', 'Hello')}
             </span>
           </motion.div>
 
@@ -761,10 +781,11 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
                 className="absolute left-[80px] top-1/2 w-[280px] bg-white/95 border border-stone-200/80 p-4.5 shadow-xl rounded-[4px] text-left z-50 pointer-events-auto"
               >
                 <p className="text-xs sm:text-[13px] text-stone-800 leading-relaxed font-wenkai tracking-wide select-text">
-                  {isEnglish 
-                    ? "Hello, I am Lin, studying New Media Art at Communication University of China. My work revolves around games, interactive web, motion graphics, and digital media, hoping technology serves not only function, but also as part of expression."
-                    : "你好，我是林，目前就读于中国传媒大学新媒体艺术专业。我的创作主要围绕游戏、交互网页、动态影像与数字媒介展开，希望让技术不仅服务于功能，也成为表达的一部分。"
-                  }
+                  {selectText(
+                    language,
+                    "你好，我是林，目前就读于中国传媒大学新媒体艺术专业。我的创作主要围绕游戏、交互网页、动态影像与数字媒介展开，希望让技术不仅服务于功能，也成为表达的一部分。",
+                    "Hello, I am Lin, studying New Media Art at Communication University of China. My work revolves around games, interactive web, motion graphics, and digital media, hoping technology serves not only function, but also as part of expression."
+                  )}
                 </p>
               </motion.div>
             )}
@@ -811,7 +832,7 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
               />
             </svg>
             <span className="relative z-10 text-stone-850 font-serif font-black text-xs tracking-wider select-none">
-              {isEnglish ? 'Wuhuanxing' : '物换星'}
+              {selectText(language, '物换星', 'Wuhuanxing')}
             </span>
           </motion.div>
 
@@ -826,10 +847,11 @@ export const SceneIntro: React.FC<SceneIntroProps> = ({
                 className="absolute right-[80px] top-1/2 w-[280px] bg-white/95 border border-stone-200/80 p-4.5 shadow-xl rounded-[4px] text-left z-50 pointer-events-auto"
               >
                 <p className="text-xs sm:text-[13px] text-stone-800 leading-relaxed font-wenkai tracking-wide select-text">
-                  {isEnglish 
-                    ? '"Wuhuanxing" was originally a visual novel. Due to the project size, I reorganized part of it into this interactive webpage. It is both a story and my portfolio.'
-                    : "《物换星》最初是一部视觉小说。由于项目规模较大，我将其中的一部分重新整理，制作成了现在这个交互网页。它既是一段故事，也是我的作品集。"
-                  }
+                  {selectText(
+                    language,
+                    "《物换星》最初是一部视觉小说。由于项目规模较大，我将其中的一部分重新整理，制作成了现在这个交互网页。它既是一段故事，也是我的作品集。",
+                    '"Wuhuanxing" was originally a visual novel. Due to the project size, I reorganized part of it into this interactive webpage. It is both a story and my portfolio.'
+                  )}
                 </p>
               </motion.div>
             )}

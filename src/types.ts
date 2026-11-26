@@ -21,6 +21,8 @@ export interface Project {
   enDetails?: string[];
 }
 
+export type AppLanguage = 'zh-CN' | 'zh-TW' | 'en';
+
 export type SceneId = 
   | 'menu' 
   | 'intro' 

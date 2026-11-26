@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { RotateCcw, Sparkles, Heart, MessageCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { AppLanguage } from '../types';
 import { audioManager } from '../utils/audio';
 import { assets } from '../utils/assets';
+import { selectText } from '../utils/i18n';
 
 interface SceneHeartFeatherProps {
-  isEnglish: boolean;
+  language: AppLanguage;
   onComplete?: () => void;
 }
 
@@ -39,7 +41,7 @@ const DIALOGUE_SERIES: DialogueItem[] = [
   { id: 9, speaker: 'elf', cn: '原来你第一反应不是关心我，', en: "So your first reaction isn't caring about me," },
   { id: 10, speaker: 'elf', cn: '而是担心你的天平。', en: 'but worrying about your scale.' },
   { id: 11, speaker: 'girl', cn: '当然。', en: 'Of course.' },
-  { id: 12, speaker: 'girl', cn: '这是物换星的规则。', en: 'This is the rule of exchanging star for matter.' },
+  { id: 12, speaker: 'girl', cn: '这是物换星的规则。', en: 'This is the rule of Wuhuanxing.' },
   { id: 13, speaker: 'elf', cn: '规则？', en: 'Rules?' },
   { id: 14, speaker: 'girl', cn: '等价交换。', en: 'Equivalent exchange.' },
   { id: 15, speaker: 'girl', cn: '放入相等的重量，', en: 'Put in equal weight' },
@@ -58,32 +60,36 @@ const DIALOGUE_SERIES: DialogueItem[] = [
   { id: 28, speaker: 'girl', cn: '那我的愿望怎么办？', en: 'Then what about my wish?' },
   { id: 29, speaker: 'girl', cn: '我已经按照规则做了这么久。', en: "I've followed the rules for so long." },
   { id: 30, speaker: 'elf', cn: '既然这样，我可以借你一点魔力。', en: 'In that case, I can lend you a bit of magic.' },
-  { id: 31, speaker: 'elf', cn: '很珍贵的那种。', en: 'The precious kind.' },
-  { id: 32, speaker: 'elf', cn: '虽然大部分时间，', en: 'Though most of the time,' },
-  { id: 33, speaker: 'elf', cn: '只能用来做一些没什么用的小事。', en: 'it only works for trivial things.' },
-  { id: 34, speaker: 'girl', cn: '比如？', en: 'Like what?' },
-  { id: 35, speaker: 'elf', cn: '让掉在地上的笔自己滚回来。', en: 'Making a fallen pen roll back to you.' },
-  { id: 36, speaker: 'elf', cn: '让泡面快一点降温。', en: 'Cooling down instant noodles a bit faster.' },
-  { id: 37, speaker: 'elf', cn: '让快没电的耳机再坚持一会儿。', en: 'Letting low-battery earbuds hold on a little longer.' },
-  { id: 38, speaker: 'girl', cn: '这有什么用？', en: 'What use is that?' },
-  { id: 39, speaker: 'elf', cn: '我也说了，没什么用。', en: 'I told you, not much use.' },
-  { id: 40, speaker: 'elf', cn: '但是偶尔很方便。', en: 'But occasionally quite handy.' },
-  { id: 41, speaker: 'girl', cn: '……', en: '...' },
-  { id: 42, speaker: 'elf', cn: '我们可以一起去找答案。', en: 'We can go find the answer together.' },
-  { id: 43, speaker: 'elf', cn: '去看看天平之外有什么。', en: 'See what lies beyond the scale.' },
-  { id: 44, speaker: 'girl', cn: '可是如果我离开天平，', en: 'But if I leave the scale,' },
-  { id: 45, speaker: 'girl', cn: '愿望就无法实现。', en: "the wish won't come true." },
-  { id: 46, speaker: 'elf', cn: '你每天都在努力得到那个愿望。', en: 'You strive every day for that wish.' },
-  { id: 47, speaker: 'elf', cn: '有没有可能……', en: 'Is it possible...' },
-  { id: 48, speaker: 'elf', cn: '你已经忘记自己为什么想要它了？', en: "you've forgotten why you wanted it in the first place?" },
-  { id: 49, speaker: 'girl', cn: '……', en: '...' },
-  { id: 50, speaker: 'girl', cn: '好吧，我跟你一起去。', en: "Alright, I'll go with you." },
-  { id: 51, speaker: 'elf', cn: '太好了。', en: 'Great!' },
-  { id: 52, speaker: 'elf', cn: '我还以为，', en: "I thought I'd have to" },
-  { id: 53, speaker: 'elf', cn: '我要自己拖着一颗牙旅行。', en: 'drag a tooth on a trip all by myself.' },
+  { id: 31, speaker: 'elf', cn: '不过，它可没办法让天平恢复平衡。', en: "However, it won't restore the balance of your scale." },
+  { id: 32, speaker: 'elf', cn: '很珍贵的那种。', en: 'The precious kind.' },
+  { id: 33, speaker: 'elf', cn: '虽然大部分时间，', en: 'Though most of the time,' },
+  { id: 34, speaker: 'elf', cn: '只能用来做一些没什么用的小事。', en: 'it only works for trivial things.' },
+  { id: 35, speaker: 'girl', cn: '比如？', en: 'Like what?' },
+  { id: 36, speaker: 'elf', cn: '让掉在地上的笔自己滚回来。', en: 'Making a fallen pen roll back to you.' },
+  { id: 37, speaker: 'elf', cn: '让泡面快一点降温。', en: 'Cooling down instant noodles a bit faster.' },
+  { id: 38, speaker: 'elf', cn: '让快没电的耳机再坚持一会儿。', en: 'Letting low-battery earbuds hold on a little longer.' },
+  { id: 39, speaker: 'girl', cn: '这有什么用？', en: 'What use is that?' },
+  { id: 40, speaker: 'elf', cn: '我也说了，没什么用。', en: 'I told you, not much use.' },
+  { id: 41, speaker: 'elf', cn: '但是偶尔很方便。', en: 'But occasionally quite handy.' },
+  { id: 42, speaker: 'girl', cn: '……', en: '...' },
+  { id: 43, speaker: 'elf', cn: '我们可以一起去找答案。', en: 'We can go find the answer together.' },
+  { id: 44, speaker: 'elf', cn: '去看看天平之外有什么。', en: 'See what lies beyond the scale.' },
+  { id: 45, speaker: 'girl', cn: '可是如果我离开天平，', en: 'But if I leave the scale,' },
+  { id: 46, speaker: 'girl', cn: '愿望就无法实现。', en: "the wish won't come true." },
+  { id: 47, speaker: 'elf', cn: '你每天都在努力得到那个愿望。', en: 'You strive every day for that wish.' },
+  { id: 48, speaker: 'elf', cn: '可你还记得，', en: 'But do you still remember' },
+  { id: 49, speaker: 'elf', cn: '当初为什么想要它吗？', en: 'why you wanted it in the first place?' },
+  { id: 50, speaker: 'girl', cn: '……', en: '...' },
+  { id: 51, speaker: 'girl', cn: '我当然记得。', en: 'Of course I remember.' },
+  { id: 52, speaker: 'girl', cn: '只是……好像很久没有认真想过了。', en: "It's just... I haven't really thought about it in a long time." },
+  { id: 53, speaker: 'girl', cn: '那就先出去看看吧。', en: "Then let's go out and take a look first." },
+  { id: 54, speaker: 'girl', cn: '回来再想办法。', en: "We'll figure something out when we get back." },
+  { id: 55, speaker: 'elf', cn: '太好了。', en: 'Great!' },
+  { id: 56, speaker: 'elf', cn: '我还以为，', en: "I thought I'd have to" },
+  { id: 57, speaker: 'elf', cn: '我要自己拖着一颗牙旅行。', en: 'drag a tooth on a trip all by myself.' },
 ];
 
-export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish, onComplete }) => {
+export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ language, onComplete }) => {
   const [patience, setPatience] = useState<number>(0); // scale 0 to 100
   const [visitedNodes, setVisitedNodes] = useState<string[]>([]);
   const [snailState, setSnailState] = useState<'pickup' | 'afterpickup'>('pickup');
@@ -97,6 +103,11 @@ export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish,
   const [behaviorMode, setBehaviorMode] = useState<'crawling' | 'retracting' | 'retracted'>('crawling');
   const [crawlTargetPatience, setCrawlTargetPatience] = useState<number>(35);
   const [wasRestingOnDragStart, setWasRestingOnDragStart] = useState<boolean>(false);
+
+  // First-stop interactive drag hint states
+  const [hasDraggedSnail, setHasDraggedSnail] = useState<boolean>(false);
+  const [hasShownDragHint, setHasShownDragHint] = useState<boolean>(false);
+  const [showDragHint, setShowDragHint] = useState<boolean>(false);
 
   const isAdvancing = (behaviorMode === 'crawling' || isDragging) && patience < 100;
 
@@ -177,9 +188,37 @@ export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish,
     return () => cancelAnimationFrame(frameId);
   }, [behaviorMode, isDragging, patience, crawlTargetPatience]);
 
+  // Show interactive drag guide the first time the snail stops
+  useEffect(() => {
+    if (
+      (behaviorMode === 'retracting' || behaviorMode === 'retracted') &&
+      !hasShownDragHint &&
+      !hasDraggedSnail &&
+      patience < 100
+    ) {
+      setHasShownDragHint(true);
+      setShowDragHint(true);
+    }
+  }, [behaviorMode, hasShownDragHint, hasDraggedSnail, patience]);
+
+  // Dismiss drag hint once user drags or after generous display timeout
+  useEffect(() => {
+    if (!showDragHint) return;
+    if (hasDraggedSnail || patience >= 98) {
+      setShowDragHint(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setShowDragHint(false);
+    }, 10000);
+    return () => clearTimeout(timer);
+  }, [showDragHint, hasDraggedSnail, patience]);
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!trackRef.current) return;
     setIsDragging(true);
+    setHasDraggedSnail(true);
+    setShowDragHint(false);
     setStartX(e.clientX);
     setStartTime(Date.now());
 
@@ -263,9 +302,9 @@ export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish,
       initialX: -280,
       initialY: -180,
       scrambledText: '▼ 这是※物换星%的规则……',
-      enScrambled: '▼ This is the r*le of exch*nging...',
+      enScrambled: '▼ This is the r*le of Wuh**nxing...',
       clearText: '「这是物换星的规则。\n放入相等的重量，才能得到想要的东西。」',
-      enClear: '“This is the rule of exchanging star for matter.\nOnly by putting in equal weight can you get what you desire.”'
+      enClear: '“This is the rule of Wuhuanxing.\nOnly by putting in equal weight can you get what you desire.”'
     },
     {
       id: 'f2',
@@ -280,10 +319,10 @@ export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish,
       id: 'f3',
       initialX: -220,
       initialY: 190,
-      scrambledText: '▼ 靠近一点※看见%自己……',
-      enScrambled: '▼ Come cl*ser to see y*urself...',
-      clearText: '「靠近一点，再靠近一点。\n你会看到误解、看到投射，看到天平之外的另一个切片，一个截然相反的，你自己。」',
-      enClear: '“Come closer, a little closer.\nYou will see misunderstandings, projections, and another slice beyond the balance—an exact opposite of yourself.”'
+      scrambledText: '▼ 靠近一点※你会%看到……',
+      enScrambled: '▼ Come cl*ser, y*u will see...',
+      clearText: '「靠近一点，再靠近一点。\n你会看到……」',
+      enClear: '“Come closer, a little closer.\nYou will see...”'
     }
   ];
 
@@ -309,6 +348,9 @@ export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish,
     setVisitedNodes([]);
     setBehaviorMode('crawling');
     setCrawlTargetPatience(Math.random() * 15 + 30);
+    setHasDraggedSnail(false);
+    setHasShownDragHint(false);
+    setShowDragHint(false);
     audioManager.playChime();
   };
 
@@ -524,7 +566,7 @@ export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish,
                       className="absolute px-6 py-4 md:px-8 md:py-5 bg-white/55 backdrop-blur-lg text-stone-900 shadow-[0_12px_36px_rgba(0,0,0,0.10)] border-0 flex items-center justify-center text-center max-w-[220px] md:max-w-[260px]"
                     >
                       <p className="text-xs md:text-sm font-wenkai font-bold leading-relaxed whitespace-pre-line text-center">
-                        {isEnglish ? d.en : d.cn}
+                        {selectText(language, d.cn, d.en)}
                       </p>
                     </motion.div>
                   ))}
@@ -547,7 +589,7 @@ export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish,
                       className="absolute px-6 py-4 md:px-8 md:py-5 bg-teal-950/50 backdrop-blur-lg text-teal-100 shadow-[0_12px_36px_rgba(20,184,166,0.20)] border-0 flex items-center justify-center text-center max-w-[220px] md:max-w-[260px]"
                     >
                       <p className="text-xs md:text-sm font-wenkai font-bold leading-relaxed whitespace-pre-line text-center">
-                        {isEnglish ? d.en : d.cn}
+                        {selectText(language, d.cn, d.en)}
                       </p>
                     </motion.div>
                   ))}
@@ -622,7 +664,7 @@ export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish,
                       ? 'bg-white/55 backdrop-blur-md text-stone-800' 
                       : 'bg-white/18 backdrop-blur-sm border-stone-300/40 opacity-60 text-stone-400'
                 } ${visitedNodes.includes(frag.id) ? 'ring-2 ring-sky-300 outline-none shadow-[2px_2px_10px_rgba(56,189,248,0.15)]' : ''}`}
-                title={isUnlocked ? (isEnglish ? 'Click to synthesize' : '点击拼合') : (isEnglish ? 'Requires Patience' : '对视度不足')}
+                title={isUnlocked ? selectText(language, '点击拼合', 'Click to synthesize') : selectText(language, '对视度不足', 'Requires Patience')}
               >
                 <div className="flex items-start space-x-2">
                   <div className={`mt-0.5 shrink-0 ${isResolved ? 'text-white' : (isUnlocked ? 'text-sky-500' : 'text-stone-400')}`}>
@@ -631,8 +673,8 @@ export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish,
                   <div>
                     <p className="text-[10px] md:text-[11px] tracking-wide leading-relaxed font-sans font-bold whitespace-pre-line">
                       {isUnlocked
-                        ? (isEnglish ? frag.enClear : frag.clearText)
-                        : (isEnglish ? frag.enScrambled : frag.scrambledText)}
+                        ? selectText(language, frag.clearText, frag.enClear)
+                        : selectText(language, frag.scrambledText, frag.enScrambled)}
                     </p>
                   </div>
                 </div>
@@ -649,7 +691,7 @@ export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish,
           <button
             onClick={handleRestart}
             className="p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-200/40 rounded-full transition-all duration-200 cursor-pointer shrink-0"
-            title={isEnglish ? 'RESTART' : '重置'}
+            title={selectText(language, '重置', 'RESTART')}
           >
             <RotateCcw size={15} />
           </button>
@@ -676,6 +718,50 @@ export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish,
               <div className="absolute -top-[12px] left-[45%] text-[10px] text-emerald-800/20 select-none pointer-events-none font-sans">🌱</div>
               <div className="absolute -top-[12px] left-[75%] text-[10px] text-emerald-800/25 select-none pointer-events-none font-sans font-normal">🌱</div>
             </div>
+
+            {/* Interactive Drag Guide above Snail on first stop */}
+            <AnimatePresence>
+              {showDragHint && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8, scale: 0.94 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.94 }}
+                  transition={{ duration: 0.35, ease: 'easeOut' }}
+                  style={{
+                    left: `clamp(76px, ${patience}%, calc(100% - 76px))`,
+                    transform: 'translateX(-50%)'
+                  }}
+                  className="absolute bottom-[58px] pointer-events-none z-40 whitespace-nowrap"
+                >
+                  <motion.div
+                    animate={{ y: [0, -3, 0] }}
+                    transition={{ duration: 2.0, repeat: Infinity, ease: 'easeInOut' }}
+                    className="relative bg-white/90 backdrop-blur-md border border-stone-200/90 shadow-[0_6px_20px_rgba(0,0,0,0.08)] rounded-full px-3.5 py-1.5 flex items-center gap-2 text-stone-800"
+                  >
+                    <motion.span
+                      animate={{ x: [0, -3, 0] }}
+                      transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
+                      className="text-[11px] font-mono font-bold text-[#3b6635]"
+                    >
+                      ←
+                    </motion.span>
+                    <span className="font-wenkai text-[11px] md:text-xs font-bold tracking-wider">
+                      {selectText(language, '可左右拖动蜗牛', 'Drag snail left or right')}
+                    </span>
+                    <motion.span
+                      animate={{ x: [0, 3, 0] }}
+                      transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
+                      className="text-[11px] font-mono font-bold text-[#3b6635]"
+                    >
+                      →
+                    </motion.span>
+
+                    {/* Downward pointer arrow */}
+                    <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 bg-white/90 border-r border-b border-stone-200/90 rotate-45" />
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Snail WebM Overlay */}
             <div 
@@ -765,9 +851,9 @@ export const SceneHeartFeather: React.FC<SceneHeartFeatherProps> = ({ isEnglish,
                   if (onComplete) onComplete();
                 }}
                 className="px-3.5 py-1 bg-white hover:bg-stone-50 text-stone-800 hover:text-stone-950 font-sans font-bold text-xs rounded-full border border-stone-200/90 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex items-center space-x-1 shrink-0 animate-pulse active:scale-95"
-                title={isEnglish ? 'Proceed to next scene' : '进入下一幕'}
+                title={selectText(language, '进入下一幕', 'Proceed to next scene')}
               >
-                <span>{isEnglish ? 'Next' : '前进'}</span>
+                <span>{selectText(language, '前进', 'Next')}</span>
                 <span className="text-xs font-bold">→</span>
               </button>
             ) : (

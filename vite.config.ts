@@ -1,11 +1,12 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import {cpSync} from 'fs';
+import {cpSync} from 'node:fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
 const preserveRuntimeAssetPaths = () => ({
   name: 'preserve-runtime-asset-paths',
+  apply: 'build' as const,
   closeBundle() {
     cpSync(
       path.resolve(__dirname, 'src/assets'),

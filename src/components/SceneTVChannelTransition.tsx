@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { AppLanguage } from '../types';
 import { audioManager } from '../utils/audio';
+import { selectText } from '../utils/i18n';
 
 interface SceneTVChannelTransitionProps {
-  isEnglish: boolean;
+  language: AppLanguage;
   onComplete: () => void;
 }
 
-export const SceneTVChannelTransition: React.FC<SceneTVChannelTransitionProps> = ({ isEnglish, onComplete }) => {
+export const SceneTVChannelTransition: React.FC<SceneTVChannelTransitionProps> = ({ language, onComplete }) => {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [typedText, setTypedText] = useState('');
   const [isTypingComplete, setIsTypingComplete] = useState(false);
@@ -23,9 +25,9 @@ export const SceneTVChannelTransition: React.FC<SceneTVChannelTransitionProps> =
   const rawText3En = "A story is connecting...";
 
   const getCurrentRawText = (s: 1 | 2 | 3) => {
-    if (s === 1) return isEnglish ? rawText1En : rawText1Cn;
-    if (s === 2) return isEnglish ? rawText2En : rawText2Cn;
-    return isEnglish ? rawText3En : rawText3Cn;
+    if (s === 1) return selectText(language, rawText1Cn, rawText1En);
+    if (s === 2) return selectText(language, rawText2Cn, rawText2En);
+    return selectText(language, rawText3Cn, rawText3En);
   };
 
   const currentRawText = getCurrentRawText(step);
@@ -45,7 +47,7 @@ export const SceneTVChannelTransition: React.FC<SceneTVChannelTransitionProps> =
     let currentText = '';
     let idx = 0;
     const targetText = currentRawText;
-    const typingSpeed = isEnglish ? 22 : 45;
+    const typingSpeed = language === 'en' ? 22 : 45;
 
     const timer = setInterval(() => {
       if (idx < targetText.length) {
@@ -64,7 +66,7 @@ export const SceneTVChannelTransition: React.FC<SceneTVChannelTransitionProps> =
     }, typingSpeed);
 
     return () => clearInterval(timer);
-  }, [step, isEnglish, currentRawText]);
+  }, [step, language, currentRawText]);
 
   const triggerChannelChangeGlitch = () => {
     setIsFlickering(true);
@@ -137,7 +139,7 @@ export const SceneTVChannelTransition: React.FC<SceneTVChannelTransitionProps> =
       {/* Retro CRT OSD Header - Left */}
       <div className="absolute top-8 sm:top-12 left-8 sm:left-14 font-mono text-[9px] sm:text-[10px] text-emerald-400/80 tracking-[0.25em] select-none leading-none z-20 flex items-center space-x-2">
         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-        <span>CH 02 // {isEnglish ? 'SEARCHING CHANNEL' : '频道搜索中'}</span>
+        <span>CH 02 // {selectText(language, '频道搜索中', 'SEARCHING CHANNEL')}</span>
       </div>
 
       {/* Retro CRT OSD Header - Right */}
@@ -174,12 +176,12 @@ export const SceneTVChannelTransition: React.FC<SceneTVChannelTransitionProps> =
               transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
               className="flex items-center space-x-2 text-stone-300"
             >
-              <span>{isEnglish ? 'CLICK ANYWHERE TO CONTINUE' : '点击任意位置继续'}</span>
+              <span>{selectText(language, '点击任意位置继续', 'CLICK ANYWHERE TO CONTINUE')}</span>
               <span className="animate-bounce text-emerald-400">↓</span>
             </motion.div>
           ) : (
             <div className="opacity-40 italic text-stone-500">
-              {isEnglish ? 'TUNING SIGNAL...' : '信号接入中...'}
+              {selectText(language, '信号接入中...', 'TUNING SIGNAL...')}
             </div>
           )}
         </AnimatePresence>
@@ -188,7 +190,7 @@ export const SceneTVChannelTransition: React.FC<SceneTVChannelTransitionProps> =
       {/* Bottom left retro metadata label */}
       <div className="absolute bottom-8 left-12 hidden md:block z-20">
         <span className="font-mono text-[9px] text-stone-500/80 tracking-wider font-bold uppercase">
-          {isEnglish ? 'ANALOG SIGNAL BROADCAST' : '模拟信号接入 // TV-02'}
+          {selectText(language, '模拟信号接入 // TV-02', 'ANALOG SIGNAL BROADCAST')}
         </span>
       </div>
     </div>

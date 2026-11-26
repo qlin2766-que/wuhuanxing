@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { AppLanguage } from '../types';
 import { audioManager } from '../utils/audio';
+import { selectText } from '../utils/i18n';
 
 export interface BigTextSlide {
   textCn: string;
@@ -10,21 +12,26 @@ export interface BigTextSlide {
 }
 
 interface SceneTransitionalBigTextProps {
-  isEnglish: boolean;
+  language: AppLanguage;
   onComplete: () => void;
   chapterLabelCn?: string;
   chapterLabelEn?: string;
   slides?: BigTextSlide[];
   theme?: 'light' | 'dark';
+  stayWithActionButton?: {
+    labelCn: string;
+    labelEn: string;
+  };
 }
 
 export const SceneTransitionalBigText: React.FC<SceneTransitionalBigTextProps> = ({ 
-  isEnglish, 
+  language, 
   onComplete,
   chapterLabelCn = '序章',
   chapterLabelEn = 'CHAPTER / PROLOGUE',
   slides,
-  theme = 'light'
+  theme = 'light',
+  stayWithActionButton
 }) => {
   const defaultSlides: BigTextSlide[] = [
     {
@@ -49,8 +56,8 @@ export const SceneTransitionalBigText: React.FC<SceneTransitionalBigTextProps> =
   const currentSlide = activeSlides[slideIndex] || activeSlides[0];
   const hasSubText = !!(currentSlide.subTextCn || currentSlide.subTextEn);
   const currentTargetText = subStep === 1 
-    ? (isEnglish ? currentSlide.textEn : currentSlide.textCn)
-    : (isEnglish ? (currentSlide.subTextEn || '') : (currentSlide.subTextCn || ''));
+    ? selectText(language, currentSlide.textCn, currentSlide.textEn)
+    : selectText(language, currentSlide.subTextCn || '', currentSlide.subTextEn || '');
 
   const isDark = theme === 'dark';
 
@@ -65,7 +72,7 @@ export const SceneTransitionalBigText: React.FC<SceneTransitionalBigTextProps> =
     else setTypedSubText('');
 
     // Select typewriter speed based on language density
-    const typingSpeed = isEnglish ? 18 : 36;
+    const typingSpeed = language === 'en' ? 18 : 36;
 
     const timer = setInterval(() => {
       if (idx < targetText.length) {
@@ -88,15 +95,17 @@ export const SceneTransitionalBigText: React.FC<SceneTransitionalBigTextProps> =
     }, typingSpeed);
 
     return () => clearInterval(timer);
-  }, [slideIndex, subStep, isEnglish, currentTargetText, isDark]);
+  }, [slideIndex, subStep, language, currentTargetText, isDark]);
+
+  const isAtFinalStep = slideIndex === activeSlides.length - 1 && (!hasSubText || subStep === 2);
 
   const handleContainerClick = () => {
     if (!isTypingComplete) {
       // Skip typewriting immediately to full text
       if (subStep === 1) {
-        setTypedMainText(isEnglish ? currentSlide.textEn : currentSlide.textCn);
+        setTypedMainText(selectText(language, currentSlide.textCn, currentSlide.textEn));
       } else {
-        setTypedSubText(isEnglish ? (currentSlide.subTextEn || '') : (currentSlide.subTextCn || ''));
+        setTypedSubText(selectText(language, currentSlide.subTextCn || '', currentSlide.subTextEn || ''));
       }
       setIsTypingComplete(true);
       audioManager.playClick();
@@ -113,16 +122,20 @@ export const SceneTransitionalBigText: React.FC<SceneTransitionalBigTextProps> =
       audioManager.playDeepChime();
       setSlideIndex(prev => prev + 1);
       setSubStep(1);
-    } else {
+    } else if (!stayWithActionButton) {
       audioManager.playChime();
       onComplete();
     }
   };
 
+  const chapterLabel = selectText(language, chapterLabelCn, chapterLabelEn);
+
   return (
     <div 
       onClick={handleContainerClick}
-      className={`w-full min-h-screen flex flex-col items-center justify-center relative overflow-hidden px-8 py-20 cursor-pointer select-none transition-colors duration-500 ${
+      className={`w-full min-h-screen flex flex-col items-center justify-center relative overflow-hidden px-8 py-20 select-none transition-colors duration-500 ${
+        stayWithActionButton && isAtFinalStep && isTypingComplete ? 'cursor-default' : 'cursor-pointer'
+      } ${
         isDark ? 'bg-black text-[#effffb]' : 'bg-[#effffb] text-[#1c2422]'
       }`}
       id="scene_transition_text"
@@ -137,7 +150,7 @@ export const SceneTransitionalBigText: React.FC<SceneTransitionalBigTextProps> =
       <div className={`absolute top-10 left-12 font-mono text-[9px] opacity-70 tracking-[0.25em] select-none leading-none z-20 ${
         isDark ? 'text-stone-400' : 'text-[#3a4c48]'
       }`}>
-        {isEnglish ? chapterLabelEn : chapterLabelCn}
+        {chapterLabel}
       </div>
 
       <div className={`absolute top-10 right-12 font-mono text-[9px] opacity-70 tracking-[0.25em] select-none leading-none z-20 ${
@@ -191,24 +204,47 @@ export const SceneTransitionalBigText: React.FC<SceneTransitionalBigTextProps> =
         </AnimatePresence>
       </div>
 
-      {/* "Click anywhere to continue" floating prompt */}
+      {/* Floating prompt or explicit stay-screen action button */}
       <div className={`absolute bottom-12 left-1/2 -translate-x-1/2 z-20 font-mono text-[9px] tracking-[0.3em] font-black uppercase flex flex-col items-center space-y-1.5 select-none text-center ${
         isDark ? 'text-stone-300/80' : 'text-[#3a4c48]/70'
       }`}>
-        <AnimatePresence>
+        <AnimatePresence mode="wait">
           {isTypingComplete ? (
-            <motion.div 
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: [0.4, 1, 0.4] }}
-              transition={{ repeat: Infinity, duration: 2.0, ease: "easeInOut" }}
-              className={`flex items-center space-x-2 ${isDark ? 'text-teal-300' : 'text-[#3a4c48]'}`}
-            >
-              <span>{isEnglish ? 'CLICK ANYWHERE TO CONTINUE' : '点击任意位置继续'}</span>
-              <span className="animate-bounce">↓</span>
-            </motion.div>
+            stayWithActionButton && isAtFinalStep ? (
+              <motion.button
+                key="stay-action-btn"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.45, duration: 0.5, ease: 'easeOut' }}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  audioManager.playUI1();
+                  onComplete();
+                }}
+                style={{ borderRadius: '2px' }}
+                className="px-6 py-2.5 bg-white/95 hover:bg-white text-stone-950 font-wenkai md:font-serif text-xs sm:text-[13px] font-bold tracking-[0.2em] shadow-[0_0_24px_rgba(255,255,255,0.18)] border border-white/80 transition-all duration-200 cursor-pointer flex items-center gap-2.5 normal-case group"
+                id="btn_seeing_end_return_fruit"
+              >
+                <span>{selectText(language, stayWithActionButton.labelCn, stayWithActionButton.labelEn)}</span>
+                <span className="font-mono text-xs text-stone-500 group-hover:text-stone-900 group-hover:translate-x-0.5 transition-all">→</span>
+              </motion.button>
+            ) : (
+              <motion.div 
+                key="click-continue-prompt"
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: [0.4, 1, 0.4] }}
+                transition={{ repeat: Infinity, duration: 2.0, ease: "easeInOut" }}
+                className={`flex items-center space-x-2 ${isDark ? 'text-teal-300' : 'text-[#3a4c48]'}`}
+              >
+                <span>{selectText(language, '点击任意位置继续', 'CLICK ANYWHERE TO CONTINUE')}</span>
+                <span className="animate-bounce">↓</span>
+              </motion.div>
+            )
           ) : (
-            <div className={`opacity-40 italic ${isDark ? 'text-stone-400' : 'text-[#3a4c48]/50'}`}>
-              {isEnglish ? 'TYPING...' : '加载中...'}
+            <div key="typing-indicator" className={`opacity-40 italic ${isDark ? 'text-stone-400' : 'text-[#3a4c48]/50'}`}>
+              {selectText(language, '加载中...', 'TYPING...')}
             </div>
           )}
         </AnimatePresence>
@@ -219,7 +255,7 @@ export const SceneTransitionalBigText: React.FC<SceneTransitionalBigTextProps> =
         <span className={`font-mono text-[9px] tracking-wider font-bold uppercase ${
           isDark ? 'text-stone-400' : 'text-[#3a4c48]/70'
         }`}>
-          {isEnglish ? chapterLabelEn : chapterLabelCn}
+          {chapterLabel}
         </span>
       </div>
     </div>

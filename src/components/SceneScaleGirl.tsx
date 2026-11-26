@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { QuestionnaireAnswers } from '../types';
+import { AppLanguage, QuestionnaireAnswers } from '../types';
 import { audioManager } from '../utils/audio';
 import { assets } from '../utils/assets';
+import { selectList, selectText } from '../utils/i18n';
+import { GirlDialoguePortrait } from './GirlDialoguePortrait';
 
 interface SceneScaleGirlProps {
   answers: QuestionnaireAnswers;
-  isEnglish: boolean;
+  language: AppLanguage;
   onComplete: () => void;
   isDialogueCompleted?: boolean;
   currentDialogueLineId?: string;
@@ -180,7 +182,7 @@ const generateRandomScatteredShapes = (): DraggableShape[] => {
 
 export const SceneScaleGirl: React.FC<SceneScaleGirlProps> = ({ 
   answers, 
-  isEnglish, 
+  language, 
   onComplete, 
   isDialogueCompleted = false,
   currentDialogueLineId = ''
@@ -225,9 +227,19 @@ export const SceneScaleGirl: React.FC<SceneScaleGirlProps> = ({
     };
   }, []);
 
-  const balancedLines = isEnglish
-    ? ['Was it successful?', 'But why...', 'I still feel like something is missing?']
-    : ['成功了吗？', '可为什么……', '我还是觉得少了一点东西？'];
+  const balancedLines = selectList(
+    language,
+    [
+      '终于平衡了。',
+      '今晚总算可以安心睡觉了。',
+      '……希望这次能维持久一点。'
+    ],
+    [
+      'Finally balanced.',
+      'I can finally sleep in peace tonight.',
+      '...I hope it lasts a little longer this time.'
+    ]
+  );
 
   useEffect(() => {
     return () => {
@@ -399,7 +411,7 @@ export const SceneScaleGirl: React.FC<SceneScaleGirlProps> = ({
     }, 60);
 
     return () => clearInterval(interval);
-  }, [isBalanced, balancedStep, isEnglish]);
+  }, [isBalanced, balancedStep, language]);
 
   // Helper for generating star coordinates centered at (cx, cy)
   const getStarPoints = (cx: number, cy: number, spikes: number, outerRadius: number, innerRadius: number) => {
@@ -444,8 +456,9 @@ export const SceneScaleGirl: React.FC<SceneScaleGirlProps> = ({
     // Trigger girl thought reaction for dragged shape
     const category = getItemCategory(targetShape.type);
     if (category) {
-      const thoughtMap = isEnglish ? GIRL_THOUGHTS_EN : GIRL_THOUGHTS;
-      const thought = thoughtMap[identity]?.[category];
+      const cnThought = GIRL_THOUGHTS[identity]?.[category] || '';
+      const enThought = GIRL_THOUGHTS_EN[identity]?.[category] || '';
+      const thought = selectText(language, cnThought, enThought);
       if (thought) {
         if (thoughtTimerRef.current) {
           clearTimeout(thoughtTimerRef.current);
@@ -675,22 +688,22 @@ export const SceneScaleGirl: React.FC<SceneScaleGirlProps> = ({
     }
   };
 
-  const getShapeLabel = (type: DraggableShape['type'], isEnglish: boolean) => {
+  const getShapeLabel = (type: DraggableShape['type'], lang: AppLanguage) => {
     switch (type) {
       case 'pearl':
-        return isEnglish ? 'Pearl (20kg)' : '珍珠 (20kg)';
+        return selectText(lang, '珍珠 (20kg)', 'Pearl (20kg)');
       case 'ticket_1':
       case 'ticket_2':
       case 'ticket_3':
-        return isEnglish ? 'Ticket (10kg)' : '车票 (10kg)';
+        return selectText(lang, '车票 (10kg)', 'Ticket (10kg)');
       case 'marble_pink':
-        return isEnglish ? 'Pink Marble (1kg)' : '粉色弹珠 (1kg)';
+        return selectText(lang, '粉色弹珠 (1kg)', 'Pink Marble (1kg)');
       case 'marble_yellow':
-        return isEnglish ? 'Yellow Marble (1kg)' : '黄色弹珠 (1kg)';
+        return selectText(lang, '黄色弹珠 (1kg)', 'Yellow Marble (1kg)');
       case 'marble_blue':
-        return isEnglish ? 'Blue Marble (1kg)' : '蓝色弹珠 (1kg)';
+        return selectText(lang, '蓝色弹珠 (1kg)', 'Blue Marble (1kg)');
       case 'feather':
-        return isEnglish ? 'Feather (0kg)' : '羽毛 (0kg)';
+        return selectText(lang, '羽毛 (0kg)', 'Feather (0kg)');
       default:
         return '';
     }
@@ -698,7 +711,7 @@ export const SceneScaleGirl: React.FC<SceneScaleGirlProps> = ({
 
   const renderShape = (shape: DraggableShape, isAttachedToPan: boolean) => {
     const isDragging = draggedId === shape.id;
-    const labelText = getShapeLabel(shape.type, isEnglish);
+    const labelText = getShapeLabel(shape.type, language);
     const imgSrc = getShapeImageSrc(shape.type);
     const { width, height } = getImageDimensions(shape.type);
     const imageX = shape.x - width / 2;
@@ -1070,12 +1083,12 @@ export const SceneScaleGirl: React.FC<SceneScaleGirlProps> = ({
                         <div className="flex items-center space-x-2.5">
                           <span className="text-amber-700 text-lg">✦</span>
                           <span className="font-wenkai text-2xl font-bold text-stone-900 tracking-wider whitespace-nowrap">
-                            {isEnglish ? 'Drag items to the scale pan' : '可将物品拖曳至天平托盘'}
+                            {selectText(language, '可将物品拖曳至天平托盘', 'Drag items to the scale pan')}
                           </span>
                           <span className="text-amber-700 text-lg">✦</span>
                         </div>
                         <div className="text-base font-mono text-stone-600 tracking-wider flex items-center space-x-1.5">
-                          <span>{isEnglish ? `e.g. Press & drag ${getShapeLabel(guideShape.type, isEnglish)}` : `例如：按住并拖动「${getShapeLabel(guideShape.type, isEnglish)}」`}</span>
+                          <span>{selectText(language, `例如：按住并拖动「${getShapeLabel(guideShape.type, language)}」`, `e.g. Press & drag ${getShapeLabel(guideShape.type, language)}`)}</span>
                           <span className="animate-bounce text-stone-800 font-bold">↓</span>
                         </div>
                       </div>
@@ -1114,12 +1127,12 @@ export const SceneScaleGirl: React.FC<SceneScaleGirlProps> = ({
                   <div className="flex items-center space-x-2.5">
                     <span className="w-1.5 h-1.5 bg-amber-600 rotate-45" />
                     <span className="font-wenkai text-xs md:text-sm font-bold text-stone-900 tracking-wider whitespace-nowrap">
-                      {isEnglish ? 'Weight ratio between both pans' : '数字为天平两端的重量比例'}
+                      {selectText(language, '数字为天平两端的重量比例', 'Weight ratio between both pans')}
                     </span>
                     <span className="w-1.5 h-1.5 bg-amber-600 rotate-45" />
                   </div>
                   <div className="text-[11px] md:text-xs font-mono text-stone-600 tracking-wider">
-                    {isEnglish ? '(Left Pan Weight : Right Pan Weight)' : '( 左盘重量 : 右盘重量 )'}
+                    {selectText(language, '( 左盘重量 : 右盘重量 )', '(Left Pan Weight : Right Pan Weight)')}
                   </div>
                 </div>
               </div>
@@ -1133,7 +1146,7 @@ export const SceneScaleGirl: React.FC<SceneScaleGirlProps> = ({
                 <div className="px-6 py-2.5 border border-stone-800/10 flex items-center justify-center space-x-2.5">
                   <span className="w-1.5 h-1.5 bg-stone-700/60 rotate-45" />
                   <span className="font-wenkai text-xs md:text-sm font-medium tracking-[0.25em] text-stone-900 whitespace-nowrap">
-                    {isEnglish ? 'PLACE ITEMS ON THE SCALE' : '放入物品'}
+                    {selectText(language, '放入物品', 'PLACE ITEMS ON THE SCALE')}
                   </span>
                   <span className="w-1.5 h-1.5 bg-stone-700/60 rotate-45" />
                 </div>
@@ -1151,46 +1164,58 @@ export const SceneScaleGirl: React.FC<SceneScaleGirlProps> = ({
             />
           </div>
 
-          {/* Interactive balanced final dialogue overlay (3 sequential text boxes) */}
-          {isBalanced && (
-            <div 
-              onClick={() => {
-                audioManager.playWaterDrop();
-                if (balancedStep < 2) {
-                  setBalancedStep(prev => prev + 1);
-                } else {
-                  if (onComplete) onComplete();
-                }
-              }}
-              className="fixed top-[72%] md:top-[74%] left-1/2 -translate-x-1/2 -translate-y-1/2 scale-105 md:scale-110 w-[88vw] max-w-[560px] aspect-[907/484] z-50 select-none animate-fade-in pointer-events-auto cursor-pointer filter drop-shadow-xl flex flex-col items-center justify-center p-6 md:p-10 text-center group"
-              id="scale_balanced_dialog"
-            >
-              {/* Uploaded Dialogue PNG Frame */}
-              <img 
-                src="/src/assets/UI/对话框b.png" 
-                alt="Dialogue Frame" 
-                className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none group-hover:brightness-105 transition-all"
-                referrerPolicy="no-referrer"
-              />
-
-              {/* Narrative Text */}
-              <div className="relative z-10 w-full px-6 text-white text-sm md:text-base leading-relaxed tracking-wider font-wenkai font-bold min-h-[48px] flex items-center justify-center whitespace-pre-wrap">
-                <span>{typedBalancedText}</span>
-                {typedBalancedText.length < (balancedLines[balancedStep]?.length || 0) && (
-                  <span className="inline-block w-1.5 h-4 ml-1 bg-white animate-pulse align-middle" />
-                )}
-              </div>
-
-              {/* Step indicator / Subtitle */}
-              <div className="relative z-10 w-full text-[9px] md:text-[10px] font-mono text-white/70 uppercase tracking-widest pt-2 mt-1 flex items-center justify-between px-6">
-                <span>({balancedStep + 1}/3)</span>
-                <span className="animate-bounce opacity-75 text-xs">▼</span>
-              </div>
-            </div>
-          )}
         </div>
 
       </div>
+
+      {/* Girl Portrait behind balanced dialogue box */}
+      <GirlDialoguePortrait
+        identity={answers.identity}
+        visible={Boolean(isBalanced && answers.identity)}
+      />
+
+      {/* Interactive balanced final dialogue overlay (3 sequential text boxes) */}
+      {isBalanced && (
+        <div 
+          onClick={() => {
+            audioManager.playWaterDrop();
+            if (balancedStep < 2) {
+              setBalancedStep(prev => prev + 1);
+            } else {
+              if (onComplete) onComplete();
+            }
+          }}
+          className="fixed top-[72%] md:top-[74%] left-1/2 -translate-x-1/2 -translate-y-1/2 scale-105 md:scale-110 w-[88vw] max-w-[560px] aspect-[907/484] z-50 select-none animate-fade-in pointer-events-auto cursor-pointer filter drop-shadow-xl flex flex-col items-center justify-center p-6 md:p-10 text-center group"
+          id="scale_balanced_dialog"
+        >
+          {/* Uploaded Dialogue PNG Frame */}
+          <img 
+            src="/src/assets/UI/对话框b.png" 
+            alt="Dialogue Frame" 
+            className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none group-hover:brightness-105 transition-all"
+            referrerPolicy="no-referrer"
+          />
+
+          {/* Speaker Nameplate */}
+          <div className="absolute top-[26%] left-[13%] md:top-[28%] md:left-[14.5%] z-20 px-3.5 py-0.5 bg-white/15 border border-white/25 rounded-full text-[10px] md:text-xs font-serif font-bold text-stone-100 tracking-wider pointer-events-none">
+            {language === 'en' ? '??' : '？？'}
+          </div>
+
+          {/* Narrative Text */}
+          <div className="relative z-10 w-full px-6 text-white text-sm md:text-base leading-relaxed tracking-wider font-wenkai font-bold min-h-[48px] flex items-center justify-center whitespace-pre-wrap">
+            <span>{typedBalancedText}</span>
+            {typedBalancedText.length < (balancedLines[balancedStep]?.length || 0) && (
+              <span className="inline-block w-1.5 h-4 ml-1 bg-white animate-pulse align-middle" />
+            )}
+          </div>
+
+          {/* Step indicator / Subtitle */}
+          <div className="relative z-10 w-full text-[9px] md:text-[10px] font-mono text-white/70 uppercase tracking-widest pt-2 mt-1 flex items-center justify-between px-6">
+            <span>({balancedStep + 1}/3)</span>
+            <span className="animate-bounce opacity-75 text-xs">▼</span>
+          </div>
+        </div>
+      )}
 
       {/* Chapter Marker */}
       <div className="absolute bottom-8 left-12 hidden md:block">
@@ -1205,7 +1230,7 @@ export const SceneScaleGirl: React.FC<SceneScaleGirlProps> = ({
           onClick={resetWeight}
           className="px-3.5 py-2 bg-white/10 border border-stone-500 hover:bg-white/20 text-white font-bold text-[10px] md:text-xs uppercase tracking-wider rounded transition-all cursor-pointer"
         >
-          {isEnglish ? 'Reset' : '重置'}
+          {selectText(language, '重置', 'Reset')}
         </button>
 
         {isBalanced ? (
@@ -1220,12 +1245,14 @@ export const SceneScaleGirl: React.FC<SceneScaleGirlProps> = ({
             }}
             className="px-6 py-2 bg-white hover:bg-stone-100 text-stone-900 font-black text-[10px] md:text-xs uppercase tracking-widest rounded cursor-pointer flex items-center space-x-1.5 border border-white/80 transition-all active:translate-y-px shadow-[0_0_12px_rgba(255,255,255,0.4)]"
           >
-            <span>{isEnglish ? (balancedStep < 2 ? 'Next' : 'Proceed') : (balancedStep < 2 ? '下一步' : '前进')}</span>
+            <span>{selectText(language, balancedStep < 2 ? '下一步' : '前进', balancedStep < 2 ? 'Next' : 'Proceed')}</span>
             <span>→</span>
           </button>
         ) : (
           <span className="text-[10px] md:text-[11px] font-serif italic py-1.5 select-none opacity-85 text-stone-300">
-            {identity === 'student' ? (isEnglish ? '* Add feather...' : '* 放上羽毛以获得平衡...') : (isEnglish ? '* Align weight...' : '* 待重量配平...')}
+            {identity === 'student'
+              ? selectText(language, '* 放上羽毛以获得平衡...', '* Add feather...')
+              : selectText(language, '* 待重量配平...', '* Align weight...')}
           </span>
         )}
       </div>

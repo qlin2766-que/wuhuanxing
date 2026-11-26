@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { QuestionnaireAnswers } from '../types';
+import { QuestionnaireAnswers, AppLanguage } from '../types';
 import { audioManager } from '../utils/audio';
+import { selectList, selectText } from '../utils/i18n';
 import { GuidePoint } from './GuidePoint';
 
 interface SceneQuestionnaireProps {
   answers: QuestionnaireAnswers;
   setAnswers: React.Dispatch<React.SetStateAction<QuestionnaireAnswers>>;
-  isEnglish: boolean;
+  language: AppLanguage;
   onComplete: () => void;
   isDialogueCompleted?: boolean;
   currentDialogueLineId?: string;
@@ -107,7 +108,7 @@ const THOUGHTS = {
 export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
   answers,
   setAnswers,
-  isEnglish,
+  language,
   onComplete,
   isDialogueCompleted = false,
   currentDialogueLineId = ''
@@ -120,12 +121,12 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
   // TV black screen overlay remains active during initial narration (q1 ~ q6)
   const isTvDarkOverlayActive = !isDialogueCompleted && currentDialogueLineId !== 'q7';
   
-  // State: 'observing' (idle), 'transitioning', or 'selected'
-  const [status, setStatus] = useState<'observing' | 'transitioning' | 'selected'>(
+  // State: 'observing' (idle), 'transitioning', 'selected', or 'outro'
+  const [status, setStatus] = useState<'observing' | 'transitioning' | 'selected' | 'outro'>(
     activeIdentity ? 'selected' : 'observing'
   );
+  const [outroStep, setOutroStep] = useState<0 | 1 | 2>(0);
   const [hoveredHotspot, setHoveredHotspot] = useState<'student' | 'art_practitioner' | 'creator' | null>(null);
-  const [lockedHotspot, setLockedHotspot] = useState<'student' | 'art_practitioner' | 'creator' | null>(null);
   const [transitioningTo, setTransitioningTo] = useState<'student' | 'art_practitioner' | 'creator' | null>(null);
   const [renderedIdentity, setRenderedIdentity] = useState<'student' | 'art_practitioner' | 'creator' | null>(
     activeIdentity || null
@@ -171,7 +172,7 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
     setThoughtVisible(false);
 
     const identityKey = renderedIdentity || 'initial';
-    const thoughtsList = isEnglish ? THOUGHTS[identityKey].en : THOUGHTS[identityKey].cn;
+    const thoughtsList = selectList(language, THOUGHTS[identityKey].cn, THOUGHTS[identityKey].en);
 
     if (!thoughtsList || thoughtsList.length === 0) return;
 
@@ -206,10 +207,10 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
       clearTimeout(hideTimeout);
       clearTimeout(showTimeout);
     };
-  }, [renderedIdentity, isEnglish]);
+  }, [renderedIdentity, language]);
 
   const activeIdentityKey = renderedIdentity || 'initial';
-  const activeThoughtsList = isEnglish ? THOUGHTS[activeIdentityKey].en : THOUGHTS[activeIdentityKey].cn;
+  const activeThoughtsList = selectList(language, THOUGHTS[activeIdentityKey].cn, THOUGHTS[activeIdentityKey].en);
   const activeThoughtText = activeThoughtsList[thoughtIndex % activeThoughtsList.length];
 
   const getHotspotImage = (id: string | null) => {
@@ -247,16 +248,11 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
     }));
   };
 
-  const handleHotspotClick = (id: 'student' | 'art_practitioner' | 'creator') => {
-    if (status !== 'observing') return;
-    setHasInteracted(true);
-    audioManager.playClick();
-    setLockedHotspot(id);
-  };
-
   const handleConfirmIdentity = (id: 'student' | 'art_practitioner' | 'creator') => {
     if (status !== 'observing') return;
 
+    setHasInteracted(true);
+    setHoveredHotspot(null);
     audioManager.playUI1();
     
     setStatus('transitioning');
@@ -268,7 +264,6 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
       setRenderedIdentity(id);
       setStatus('selected');
       setTransitioningTo(null);
-      setLockedHotspot(null);
     }, 1500);
   };
 
@@ -277,7 +272,7 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
 
     setStatus('transitioning');
     setTransitioningTo(null);
-    setLockedHotspot(null);
+    setHoveredHotspot(null);
 
     // Transition back to default standing image
     setTimeout(() => {
@@ -291,6 +286,47 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
     }, 1200);
   };
 
+  const onCompleteRef = React.useRef(onComplete);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  // Outro sequence after clicking Continue: girl glides to center, speaks 2 lines above upper-right head, then transitions
+  useEffect(() => {
+    if (status !== 'outro') return;
+
+    setOutroStep(0);
+    setThoughtVisible(false);
+
+    const t1 = setTimeout(() => {
+      setOutroStep(1);
+      audioManager.playWaterDrop();
+    }, 1200);
+
+    const t2 = setTimeout(() => {
+      setOutroStep(2);
+      audioManager.playWaterDrop();
+    }, 3900);
+
+    const t3 = setTimeout(() => {
+      audioManager.playClick();
+      onCompleteRef.current();
+    }, 6700);
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+    };
+  }, [status]);
+
+  const handleStartOutro = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (status !== 'selected') return;
+    audioManager.playUI1();
+    setStatus('outro');
+  };
+
   const getMediaSrc = () => {
     if (renderedIdentity === 'student') return '/src/assets/video/student.webp';
     if (renderedIdentity === 'art_practitioner') return '/src/assets/video/worker.webp';
@@ -298,8 +334,8 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
     return '/src/assets/video/initial.webp';
   };
 
-  // Get active hovered or locked hotspot details for dynamic floating description
-  const activeViewedId = hoveredHotspot || lockedHotspot;
+  // Get active hovered hotspot details for dynamic floating description
+  const activeViewedId = hoveredHotspot;
   const activeViewedData = activeViewedId ? hotspots.find(h => h.id === activeViewedId) : null;
 
   return (
@@ -329,7 +365,7 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
         {/* Retro CRT OSD Header - Left */}
         <div className="absolute top-8 sm:top-12 left-8 sm:left-14 font-mono text-[9px] sm:text-[10px] text-emerald-400/80 tracking-[0.25em] select-none leading-none z-20 flex items-center space-x-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>CH 02 // {isEnglish ? 'WUHUANSTAR CONNECTED' : '物换星 接入中'}</span>
+          <span>CH 02 // {selectText(language, '物换星 接入中', 'WUHUANSTAR CONNECTED')}</span>
         </div>
 
         {/* Retro CRT OSD Header - Right */}
@@ -366,10 +402,12 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
       <div className="relative w-full max-w-7xl h-[90vh] flex items-center justify-center z-10">
         
         {/* Aspect-Locked Wrapper to guarantee Hotspot alignment with the standing girl illustration */}
-        <div className={`relative aspect-[3/4] h-[80vh] md:h-[112vh] max-h-[720px] md:max-h-[1050px] flex items-center justify-center transition-all duration-[2500ms] ease-in-out translate-y-[31px] md:translate-y-[47px] ${
-          status === 'selected'
-            ? 'md:-translate-x-[22%] lg:-translate-x-[32%] xl:-translate-x-[38%]'
-            : 'md:-translate-x-[8%] lg:-translate-x-[15%] xl:-translate-x-[18%]'
+        <div className={`relative aspect-[3/4] h-[80vh] md:h-[112vh] max-h-[720px] md:max-h-[1050px] flex items-center justify-center transition-all ease-in-out translate-y-[31px] md:translate-y-[47px] ${
+          status === 'outro'
+            ? 'duration-[1400ms] translate-x-0'
+            : status === 'selected'
+              ? 'duration-[2500ms] md:-translate-x-[22%] lg:-translate-x-[32%] xl:-translate-x-[38%]'
+              : 'duration-[2500ms] md:-translate-x-[8%] lg:-translate-x-[15%] xl:-translate-x-[18%]'
         } ${isSceneVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
           
           {/* Immersive Borderless Visual Loop */}
@@ -383,7 +421,7 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
 
           {/* Interactive Hotspots (Only enabled in observing state) */}
           {status === 'observing' && hotspots.map((h) => {
-            const isRandomHintTarget = h.id === randomHintHotspotId && !hasInteracted && !lockedHotspot && !isHintExpired;
+            const isRandomHintTarget = h.id === randomHintHotspotId && !hasInteracted && !isHintExpired;
 
             return (
               <div
@@ -392,12 +430,12 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
                 style={h.style}
                 onMouseEnter={() => setHoveredHotspot(h.id)}
                 onMouseLeave={() => setHoveredHotspot(null)}
-                onClick={() => handleHotspotClick(h.id)}
+                onClick={() => handleConfirmIdentity(h.id)}
               >
                   {/* Immersive Hotspot Node using uploaded WebM / PNG GuidePoint */}
                   <div className="relative flex items-center justify-center cursor-pointer group p-2">
                     <GuidePoint 
-                      isSelected={h.id === lockedHotspot || h.id === hoveredHotspot} 
+                      isSelected={h.id === hoveredHotspot} 
                       sizeClassName="w-14 h-14 md:w-16 md:h-16" 
                     />
 
@@ -432,7 +470,7 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
                             </svg>
 
                             <span className="font-wenkai text-[11px] md:text-xs text-stone-750 font-medium tracking-wider select-none px-0.5">
-                              {isEnglish ? 'Clickable observation point' : '可点击观察点'}
+                              {selectText(language, '可点击观察点', 'Clickable observation point')}
                             </span>
                           </motion.div>
                         </motion.div>
@@ -444,7 +482,7 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
           })}
 
           {/* Dynamic Upper-Right Translucent Thought Bubble for Character */}
-          {isSceneVisible && status !== 'transitioning' && (
+          {isSceneVisible && status !== 'transitioning' && status !== 'outro' && (
             <div 
               className="absolute z-25 pointer-events-none transition-all duration-700 ease-out flex flex-col items-start"
               style={{ top: '12%', left: '58%' }}
@@ -470,6 +508,35 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
             </div>
           )}
 
+          {/* Outro Dialogue Bubble above Girl's Upper-Right Head */}
+          {status === 'outro' && outroStep > 0 && (
+            <div 
+              className="absolute z-30 pointer-events-none flex flex-col items-start"
+              style={{ top: '11%', left: '58%' }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`outro-speech-${outroStep}`}
+                  initial={{ opacity: 0, scale: 0.88, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.9, y: -8 }}
+                  transition={{ duration: 0.45, ease: 'easeOut' }}
+                  className="relative bg-white/90 backdrop-blur-md border border-stone-200/80 shadow-[0_8px_28px_rgba(0,0,0,0.08)] rounded-2xl md:rounded-3xl px-5 py-3 md:px-6 md:py-3.5 max-w-[220px] md:max-w-[280px] text-stone-900 font-wenkai text-xs md:text-sm font-medium leading-relaxed tracking-wide text-center"
+                >
+                  <span>
+                    {outroStep === 1
+                      ? selectText(language, '你刚才看到的，都是我的一部分。', 'Everything you just saw is a part of me.')
+                      : selectText(language, '走吧，带你看看我住的地方。', 'Come on, let me show you where I live.')}
+                  </span>
+
+                  {/* Speech bubble tail dots pointing down-left towards girl's head */}
+                  <div className="absolute -bottom-2 left-5 w-2.5 h-2.5 rounded-full bg-white/90 border border-stone-200/80 shadow-xs" />
+                  <div className="absolute -bottom-4 left-3 w-1.5 h-1.5 rounded-full bg-white/80 border border-stone-200/70" />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          )}
+
           {/* Lens Blur Transition Loading Screen overlay */}
           <AnimatePresence>
             {status === 'transitioning' && (
@@ -481,10 +548,10 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
               >
                 <div className="w-12 h-12 rounded-full border-2 border-stone-300 border-t-sky-500 animate-spin mb-4" />
                 <div className="font-mono text-[9px] text-sky-700 uppercase tracking-[0.2em] mb-1.5 animate-pulse">
-                  {isEnglish ? '✦ CALIBRATING SURROUNDING GRAVITY ✦' : '✦ 正在重新校准环境重力 ✦'}
+                  {selectText(language, '✦ 正在重新校准环境重力 ✦', '✦ CALIBRATING SURROUNDING GRAVITY ✦')}
                 </div>
                 <div className="font-serif text-xs font-bold text-stone-700">
-                  {isEnglish ? 'Aligning timelines...' : '正在导入命运轨迹...'}
+                  {selectText(language, '正在导入命运轨迹...', 'Aligning timelines...')}
                 </div>
               </motion.div>
             )}
@@ -494,15 +561,16 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
 
       </div>
 
-      {/* FLOATING TEXT OVERLAY: DYNAMIC PREVIEW/LOCKED DESCRIPTION ON THE RIGHT (observing state) */}
+      {/* FLOATING TEXT OVERLAY: DYNAMIC PREVIEW CARD ON HOVER (observing state) */}
       <AnimatePresence>
         {status === 'observing' && activeViewedData && (
           <motion.div
+            key={activeViewedData.id}
             initial={{ opacity: 0, scale: 0.95, x: 20 }}
             animate={{ opacity: 1, scale: 1, x: 0 }}
             exit={{ opacity: 0, scale: 0.95, x: 20 }}
-            transition={{ duration: 0.3 }}
-            className="absolute right-6 left-6 bottom-8 md:bottom-auto md:left-auto md:right-12 md:top-1/2 md:-translate-y-1/2 max-w-sm md:max-w-[390px] bg-white/65 backdrop-blur-md border border-stone-200/70 shadow-[0_8px_30px_rgb(0,0,0,0.06)] rounded-2xl p-5 md:p-6 z-30 pointer-events-auto animate-fade-in"
+            transition={{ duration: 0.25 }}
+            className="absolute right-6 left-6 bottom-8 md:bottom-auto md:left-auto md:right-12 md:top-1/2 md:-translate-y-1/2 max-w-sm md:max-w-[390px] bg-white/65 backdrop-blur-md border border-stone-200/70 shadow-[0_8px_30px_rgb(0,0,0,0.06)] rounded-2xl p-5 md:p-6 z-30 pointer-events-none animate-fade-in"
           >
             <div className="flex flex-row items-center gap-3.5 md:gap-4">
               {/* Left Side: Image */}
@@ -517,41 +585,17 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
                 </div>
               )}
 
-              {/* Right Side: Stack of Title, Copy, Observe button, Reselect button */}
+              {/* Right Side: Title & Description */}
               <div className="flex-1 flex flex-col space-y-2">
                 {/* Title */}
                 <h4 className="font-serif text-base md:text-lg font-bold text-stone-850 tracking-wide">
-                  {isEnglish ? activeViewedData.nameEn : activeViewedData.nameCn}
+                  {selectText(language, activeViewedData.nameCn, activeViewedData.nameEn)}
                 </h4>
 
                 {/* Description */}
                 <p className="font-sans text-xs md:text-[13px] text-stone-600 leading-relaxed whitespace-pre-line">
-                  {isEnglish ? activeViewedData.descEn : activeViewedData.descCn}
+                  {selectText(language, activeViewedData.descCn, activeViewedData.descEn)}
                 </p>
-
-                {/* Actions inside the right side column */}
-                {lockedHotspot === activeViewedData.id ? (
-                  <div className="pt-2 flex flex-col space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => handleConfirmIdentity(activeViewedData.id)}
-                      className="w-full py-2 px-4 bg-stone-800 hover:bg-stone-900 text-stone-100 font-serif text-xs font-medium tracking-widest transition-all rounded-xl cursor-pointer shadow-sm hover:shadow active:scale-[0.99] flex items-center justify-center space-x-2"
-                    >
-                      <span>{isEnglish ? 'Confirm Perspective' : '观察'}</span>
-                      <span className="text-stone-400">→</span>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="pt-2">
-                    <button
-                      type="button"
-                      onClick={() => handleHotspotClick(activeViewedData.id)}
-                      className="w-full py-2 px-4 border border-stone-200/80 hover:border-stone-300 bg-stone-50/60 hover:bg-stone-100/80 text-stone-700 font-serif text-xs font-medium tracking-wider transition-all rounded-xl cursor-pointer flex items-center justify-center space-x-1"
-                    >
-                      <span>{isEnglish ? 'Click to select perspective' : '点击观察'}</span>
-                    </button>
-                  </div>
-                )}
               </div>
             </div>
           </motion.div>
@@ -583,35 +627,38 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
 
               {/* Right Side: Stack of Title, Poetic text, Unified text, Continue button, Reselect button */}
               <div className="flex-1 flex flex-col space-y-2">
-                {/* Identity Title */}
-                <h4 className="font-serif text-base md:text-lg font-bold text-stone-850 tracking-wide">
-                  {isEnglish ? NARRATIVES[activeIdentity].titleEn : NARRATIVES[activeIdentity].titleCn}
-                </h4>
+                {/* Name & Identity Title */}
+                <div className="flex items-baseline gap-2.5 flex-wrap">
+                  <h4 className="font-serif text-base md:text-lg font-bold text-stone-850 tracking-wide">
+                    {selectText(language, '姓名？？', 'Name ??')}
+                  </h4>
+                  <span className="font-serif text-xs md:text-[13px] font-medium text-stone-500 tracking-wide">
+                    {selectText(language, NARRATIVES[activeIdentity].titleCn, NARRATIVES[activeIdentity].titleEn)}
+                  </span>
+                </div>
 
                 {/* Poetic Narrative text */}
                 <p className="font-sans text-xs md:text-[13px] text-stone-600 leading-relaxed whitespace-pre-line">
-                  {isEnglish ? NARRATIVES[activeIdentity].textEn : NARRATIVES[activeIdentity].textCn}
+                  {selectText(language, NARRATIVES[activeIdentity].textCn, NARRATIVES[activeIdentity].textEn)}
                 </p>
                 
                 {/* Unified final display text */}
                 <div className="bg-stone-50/70 p-2.5 border border-stone-200/60 rounded-xl text-[11px] text-stone-600 leading-relaxed font-serif text-center font-medium whitespace-pre-line">
-                  {isEnglish
-                    ? 'You chose this perspective, \nand that\'s why you see her like this. '
-                    : '你选择了这个视角，\n因此你看到了这样的她。 '
-                  }
+                  {selectText(
+                    language,
+                    '你选择了这个视角，\n因此你看到了这样的她。 ',
+                    "You chose this perspective, \nand that's why you see her like this. "
+                  )}
                 </div>
 
                 {/* Actions Block */}
                 <div className="pt-2 flex flex-col space-y-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      audioManager.playClick();
-                      onComplete();
-                    }}
+                    onClick={handleStartOutro}
                     className="w-full py-2 px-4 bg-stone-800 hover:bg-stone-900 text-stone-100 font-serif text-xs font-medium tracking-widest transition-all rounded-xl cursor-pointer shadow-sm hover:shadow active:scale-[0.99] flex items-center justify-center space-x-2"
                   >
-                    <span>{isEnglish ? 'Continue Journey' : '继续'}</span>
+                    <span>{selectText(language, '继续', 'Continue Journey')}</span>
                     <span className="text-stone-400">→</span>
                   </button>
 
@@ -620,7 +667,7 @@ export const SceneQuestionnaire: React.FC<SceneQuestionnaireProps> = ({
                     onClick={handleObserveAgain}
                     className="w-full text-center font-sans text-xs text-stone-400 hover:text-stone-600 transition-colors cursor-pointer py-0.5"
                   >
-                    {isEnglish ? '↺ Observe Again' : '↺ 重新观察'}
+                    {selectText(language, '↺ 重新观察', '↺ Observe Again')}
                   </button>
                 </div>
               </div>
